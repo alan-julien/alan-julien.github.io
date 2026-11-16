@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2c2a54">
+<title>Rhodes — les coins à ne pas louper</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,500;0,600;1,500;1,600&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  :root{
+    --paper:#f7f5ee; --indigo:#2c2a54; --chataigne:#8a5137;
+    --ink:#2c2723; --text-2:#6b6258; --text-3:#9a9084;
+    --border:#e2dccf; --fill:#efece2; --surface:#fbfaf5;
+    --on-indigo:#eef0f7; --on-indigo-muted:#a9abc4;
+    --voir:#4f6fd6; --mer:#1f9aa8; --manger:#d1734f;
+    --safe-b: env(safe-area-inset-bottom, 0px);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font-family:'Sora',system-ui,sans-serif;font-size:16px;line-height:1.6}
+  body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+
+  header{background:var(--indigo);color:var(--on-indigo);padding:12px 16px 10px;flex:none}
+  .kicker{font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--on-indigo-muted)}
+  h1{font-family:'Cormorant',Georgia,serif;font-weight:600;font-size:30px;line-height:1.1;margin:2px 0 0}
+  h1 em{font-style:italic;font-weight:500}
+
+  .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 16px;background:var(--surface);border-bottom:1px solid var(--border);flex:none;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:none;display:flex;align-items:center;gap:8px;border:1px solid var(--border);background:var(--paper);color:var(--ink);border-radius:999px;padding:8px 14px;font:500 14px 'Sora',sans-serif;cursor:pointer;min-height:40px}
+  .chip .dot{width:12px;height:12px;border-radius:50%;background:var(--c)}
+  .chip[aria-pressed="false"]{opacity:.45}
+  .chip[aria-pressed="false"] .dot{background:transparent;border:2px solid var(--c)}
+
+  #map{flex:1;min-height:0;background:var(--fill)}
+  .leaflet-container{font-family:'Sora',sans-serif}
+
+  .pin{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 1px 4px rgba(44,39,35,.35);display:flex;align-items:center;justify-content:center;color:#fff;font:700 15px 'Sora',sans-serif;background:var(--c)}
+  .pin.active{transform:scale(1.25);box-shadow:0 0 0 4px rgba(44,42,84,.35)}
+  .me{width:18px;height:18px;border-radius:50%;background:var(--indigo);border:3px solid #fff;box-shadow:0 0 0 6px rgba(44,42,84,.2)}
+
+  .fab{position:absolute;right:12px;z-index:500;width:48px;height:48px;border-radius:50%;border:none;background:var(--surface);color:var(--indigo);box-shadow:0 2px 8px rgba(44,39,35,.25);font-size:22px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+  #btn-loc{bottom:calc(84px + var(--safe-b))}
+  #btn-list{bottom:calc(24px + var(--safe-b))}
+  #btn-info{bottom:calc(144px + var(--safe-b))}
+
+  /* Encadré (bottom sheet) */
+  .sheet{position:fixed;left:0;right:0;bottom:0;z-index:1000;background:var(--surface);border-radius:16px 16px 0 0;box-shadow:0 -4px 24px rgba(44,39,35,.25);max-height:72dvh;display:flex;flex-direction:column;transform:translateY(105%);transition:transform .25s ease;padding-bottom:var(--safe-b)}
+  .sheet.open{transform:none}
+  .grip{width:40px;height:4px;border-radius:2px;background:var(--border);margin:8px auto 0;flex:none}
+  .sheet-head{display:flex;align-items:flex-start;gap:12px;padding:8px 16px 0;flex:none}
+  .sheet-head .close{margin-left:auto;border:none;background:var(--fill);width:36px;height:36px;border-radius:50%;font-size:20px;color:var(--text-2);cursor:pointer;flex:none}
+  .sheet-body{overflow-y:auto;padding:4px 16px 20px;-webkit-overflow-scrolling:touch}
+  .tag{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:4px;color:#fff;background:var(--c);display:inline-block;margin-top:6px}
+  .photo{margin:10px 0 4px;border-radius:10px;overflow:hidden;background:var(--fill);aspect-ratio:16/10}
+  .photo img{width:100%;height:100%;object-fit:cover;display:block}
+  .credit{font-size:11px;color:var(--text-3)}
+  .credit a{color:inherit}
+  .sheet h2{font-family:'Cormorant',Georgia,serif;font-weight:600;font-size:30px;line-height:1.1;margin:8px 0 2px}
+  .meta{font-size:13px;color:var(--text-2);font-weight:500}
+  .prix{display:inline-block;color:var(--chataigne);font-weight:700;letter-spacing:.05em}
+  .block{margin-top:12px}
+  .block p{margin:0 0 8px}
+  .today{background:var(--fill);border-left:3px solid var(--indigo);padding:10px 12px;border-radius:0 8px 8px 0;font-size:14px;margin-top:14px}
+  .today b{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--indigo);margin-bottom:2px}
+  .actions{display:flex;gap:8px;margin-top:16px}
+  .btn{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;border-radius:8px;font:600 15px 'Sora',sans-serif;text-decoration:none;border:1px solid var(--indigo);cursor:pointer}
+  .btn.primary{background:var(--indigo);color:var(--on-indigo)}
+  .btn.ghost{background:transparent;color:var(--indigo)}
+
+  /* Liste */
+  .item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);cursor:pointer}
+  .item:last-child{border-bottom:none}
+  .item .th{width:52px;height:52px;border-radius:8px;object-fit:cover;flex:none;background:var(--fill)}
+  .item .t{font-weight:600;font-size:15px;line-height:1.3}
+  .item .s{font-size:12px;color:var(--text-2)}
+  .item .s .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:5px}
+  .item .d{margin-left:auto;font-size:12px;color:var(--text-3);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .intro p{margin:0 0 10px;font-size:15px}
+  .intro .cat{display:flex;gap:10px;align-items:flex-start;margin:10px 0}
+  .intro .cat .dot{width:12px;height:12px;border-radius:50%;background:var(--c);margin-top:6px;flex:none}
+  .muted{color:var(--text-3);font-size:12px}
+
+  @media (min-width:900px){
+    .sheet{left:auto;right:16px;bottom:16px;width:420px;border-radius:16px;max-height:calc(100dvh - 140px)}
+    .sheet:not(.open){transform:translateX(120%)}
+    .fab{right:auto;left:12px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">Rhodes · hors des sentiers battus</div>
+  <h1>Rhodes, <em>la suite</em></h1>
+</header>
+
+<nav class="chips" id="chips" aria-label="Filtrer par type"></nav>
+
+<div id="map"></div>
+
+<button class="fab" id="btn-info" aria-label="À propos">ⓘ</button>
+<button class="fab" id="btn-loc" aria-label="Me localiser">◎</button>
+<button class="fab" id="btn-list" aria-label="Liste des lieux">☰</button>
+
+<section class="sheet" id="sheet" aria-live="polite">
+  <div class="grip"></div>
+  <div class="sheet-head"><div id="sheet-title"></div><button class="close" id="sheet-close" aria-label="Fermer">×</button></div>
+  <div class="sheet-body" id="sheet-body"></div>
+</section>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const CATS = {
+  voir:   {nom:"Coins à voir", ico:"★", c:"var(--voir)",
+           resume:"Ce qu'on rate souvent après la rue des Chevaliers : le port de Mandraki, le Rhodes italien et ottoman, les douves, le quartier juif et les ruelles calmes du sud."},
+  mer:    {nom:"Pique-nique face à la mer", ico:"≈", c:"var(--mer)",
+           resume:"Des endroits où s'asseoir avec son sandwich les pieds presque dans l'eau."},
+  manger: {nom:"À emporter", ico:"●", c:"var(--manger)",
+           resume:"Gyros, pitas feuilletées, koulouri et glaces, à emporter vers un des spots bord de mer."}
+};
+
+const PLACES = [
+  // ---- Coins à voir ----
+  {id:"moulins", cat:"voir", titre:"Les moulins de Mandraki", adresse:"Môle de Mandraki", ll:[36.44897,28.22797],
+   texte:["Trois moulins médiévaux alignés sur la jetée qui ferme le port de Mandraki. Ils servaient à moudre le grain des navires de passage ; il en restait une douzaine au XIXe siècle.",
+          "Depuis la jetée, on a la plus belle vue d'ensemble sur les remparts de la vieille ville et le palais des Grands Maîtres."],
+   tip:"Continuez jusqu'au bout de la jetée vers le fort Saint-Nicolas : très peu de monde, et c'est le meilleur endroit pour pique-niquer (voir le point bleu-vert)."},
+  {id:"cerfs", cat:"voir", titre:"Les cerfs de Mandraki", adresse:"Entrée du port de Mandraki", ll:[36.4505,28.2268],
+   texte:["Deux colonnes portant un cerf (Elafos) et une biche (Elafina) en bronze marquent l'entrée du port, là où la légende place le Colosse de Rhodes, l'une des sept merveilles du monde.",
+          "Le cerf est l'emblème de l'île : on raconte que les cerfs y ont été introduits pour chasser les serpents."],
+   tip:"La photo classique se prend depuis le quai, avec le fort Saint-Nicolas entre les deux colonnes."},
+  {id:"fort", cat:"voir", titre:"Fort et phare Saint-Nicolas", adresse:"Bout du môle de Mandraki", ll:[36.45117,28.22802],
+   texte:["Tour ronde bâtie par les Chevaliers au XVe siècle pour défendre l'entrée du port, renforcée après le grand siège ottoman de 1480. Un phare la coiffe aujourd'hui.",
+          "Le fort se visite rarement, mais la promenade jusqu'à son pied, au milieu des pêcheurs, vaut le coup en soi."],
+   tip:"Bel endroit au coucher du soleil : la lumière dorée éclaire les remparts et la ville en face."},
+  {id:"italien", cat:"voir", titre:"Le front de mer italien", adresse:"Quai de Mandraki", ll:[36.45074,28.22496],
+   texte:["De 1912 à 1943, Rhodes était italienne. Mussolini y a fait bâtir un décor monumental le long du port : l'église de l'Évangélisme (copie de l'église Saint-Jean des Chevaliers), le palais du Gouverneur aux arcades vénitiennes, la mairie, le théâtre et la poste.",
+          "Un ensemble étonnant d'architecture « rationaliste » et néo-gothique, très photogénique."],
+   tip:"Le palais du Gouverneur (juste à côté de l'église) se regarde de la cour : arcades en ogive et façade crénelée, on se croirait à Venise."},
+  {id:"murad", cat:"voir", titre:"Mosquée et cimetière Murad Reis", adresse:"Rue Georgiou Papanikolaou", ll:[36.45236,28.22413],
+   texte:["Petite mosquée blanche au milieu d'un ancien cimetière ottoman ombragé de palmiers et d'eucalyptus. Y reposent l'amiral Murad Reis (XVIe siècle) et des dignitaires exilés, dont un shah de Perse.",
+          "Les stèles couronnées de turbans sculptés racontent qui était enterré là. Un des lieux les plus paisibles de la ville, à deux pas de la plage."],
+   tip:"Juste à côté, la villa Kleoboulos, où Lawrence Durrell vécut et écrivit en 1945-1947."},
+  {id:"aquarium", cat:"voir", titre:"L'aquarium et la pointe nord", adresse:"Pointe de Kum Burnu", ll:[36.45706,28.22071],
+   texte:["Bâtiment Art déco de 1935 posé sur la pointe nord de l'île : bassins creusés en sous-sol, comme une grotte, avec tortues, murènes, poulpes et poissons de l'Égée.",
+          "Une visite courte (30-45 min), parfaite entre deux balades."],
+   tip:"Horaires réduits en novembre : vérifiez avant d'y aller. Même fermé, la pointe juste derrière vaut le détour."},
+  {id:"horloge", cat:"voir", titre:"Tour de l'horloge (Roloï)", adresse:"Rue Orfeos, vieille ville", ll:[36.44438,28.22411],
+   texte:["Tour de guet byzantine reconstruite en 1852 par les Ottomans, le point le plus haut de la vieille ville. L'entrée (payante) comprend souvent une boisson.",
+          "D'en haut, vue à 360° : palais, mosquée de Soliman, port et côte turque. À ses pieds, la mosquée de Soliman, rose, à la sortie de la rue Socrate."],
+   tip:"Si c'est fermé (hors saison), la place juste en dessous offre déjà une jolie vue sur les minarets."},
+  {id:"douves", cat:"voir", titre:"La promenade dans les douves", adresse:"Entrée près de la porte d'Amboise", ll:[36.44604,28.22255],
+   texte:["Les douves sèches des Chevaliers forment un chemin herbeux qui fait le tour de la vieille ville, entre deux murailles hautes de 10 à 20 mètres. On y voit encore les boulets de pierre du siège de 1522.",
+          "Gratuit, calme et ombragé : on comprend enfin l'ampleur des fortifications."],
+   tip:"Entrez par la porte d'Amboise (près du palais) et suivez le fossé vers le sud : 30 à 45 min de marche jusqu'à la porte Saint-Athanase."},
+  {id:"juif", cat:"voir", titre:"Le quartier juif (La Juderia)", adresse:"Place des Martyrs juifs", ll:[36.44279,28.22955],
+   texte:["La place des Martyrs juifs, avec sa fontaine aux hippocampes, rend hommage aux 1 673 Juifs de Rhodes déportés en 1944 ; seuls 151 ont survécu.",
+          "Tout près, la synagogue Kahal Shalom (1577), la plus ancienne de Grèce encore en activité, avec un petit musée émouvant."],
+   tip:"Kahal Shalom est rue Dosiadou, à 2 min ; fermée le samedi et souvent l'après-midi hors saison."},
+  {id:"fanourios", cat:"voir", titre:"Les ruelles du sud et Agios Fanourios", adresse:"Rue Agiou Fanouriou", ll:[36.44154,28.22594],
+   texte:["Au sud de la rue Socrate, la vieille ville redevient un quartier où l'on vit : ruelles pavées de galets noirs et blancs, arcs-boutants enjambant les rues, cours fleuries et chats.",
+          "La petite église byzantine Agios Fanourios, à demi enterrée, garde des fresques du XIIIe siècle."],
+   tip:"Perdez-vous volontairement entre la rue Agiou Fanouriou, la place Doriéos et la porte Saint-Athanase : c'est là qu'on prend les plus belles photos."},
+  {id:"arionos", cat:"voir", titre:"Place Arionos et les bains turcs", adresse:"Place Arionos, vieille ville", ll:[36.44265,28.22480],
+   texte:["Petite place ottomane avec la mosquée du sultan Mustafa et le hammam Yeni (1558), l'un des derniers bains turcs de Grèce, aux coupoles percées de petites étoiles de verre.",
+          "Le hammam rouvre et ferme au gré des travaux : s'il est ouvert, c'est une expérience rare."],
+   tip:"Une des places les plus calmes de la vieille ville pour souffler à l'ombre."},
+  {id:"portemer", cat:"voir", titre:"La porte de la Mer", adresse:"Rue Ermou, côté port de commerce", ll:[36.44403,28.22823],
+   texte:["La porte la plus monumentale des remparts (1478), flanquée de deux tours rondes crénelées, ouvrait directement sur le port. Au-dessus de l'arche, un bas-relief de la Vierge, de saint Jean et de saint Pierre.",
+          "C'est par elle que les galères des Chevaliers déchargeaient leurs marchandises."],
+   tip:"Regardez-la depuis l'extérieur, côté quai : c'est de là qu'elle est la plus impressionnante."},
+  {id:"kallithea", cat:"voir", titre:"Thermes de Kallithea (plus loin)", adresse:"À 9 km au sud, bus ou taxi", ll:[36.3797,28.2405],
+   texte:["Station thermale construite par les Italiens en 1929 : rotonde à coupole, colonnades et galets en mosaïque, posés sur une crique d'eau turquoise. Un décor de cinéma (on y a tourné Les Canons de Navarone).",
+          "On peut s'y baigner et y pique-niquer sur les rochers."],
+   tip:"Si vous avez 3 heures ou plus : bus depuis la gare routière près de la Nouvelle Agora (environ 20 min) ou taxi. Entrée payante, horaires réduits en novembre."},
+
+  // ---- Pique-nique face à la mer ----
+  {id:"p-mole", cat:"mer", titre:"Le bout du môle Saint-Nicolas", adresse:"Môle de Mandraki", ll:[36.4500,28.2281],
+   texte:["Asseyez-vous sur les rochers ou le muret entre les moulins et le fort : la mer d'un côté, les remparts et le port de l'autre.",
+          "Peu de passage, et une vue imprenable sur toute la ville."],
+   tip:"À emporter juste avant : Steki (gyros) ou les comptoirs de la Nouvelle Agora, à 10 min à pied."},
+  {id:"p-elli", cat:"mer", titre:"Plage d'Elli et son plongeoir", adresse:"Plage d'Elli", ll:[36.45555,28.22173],
+   texte:["La plage de la ville, côté est, à l'eau calme et transparente, avec son plongeoir italien des années 1930 posé sur la mer.",
+          "En novembre l'eau est encore autour de 20-21 °C : baignade possible si le vent ne souffle pas."],
+   tip:"À emporter : une pita feuilletée chez Koukos puis une glace chez Gelatiamo, à 5 min."},
+  {id:"p-pointe", cat:"mer", titre:"La pointe où se rencontrent deux mers", adresse:"Derrière l'aquarium", ll:[36.4573,28.2217],
+   texte:["Tout au nord de l'île, derrière l'aquarium : d'un côté la mer calme d'Elli, de l'autre les vagues de la côte ouest. On voit littéralement les deux courants se rencontrer.",
+          "Par temps clair, la côte turque est juste en face."],
+   tip:"L'endroit le plus « bout du monde » de Rhodes : idéal pour manger face au large."},
+  {id:"p-ouest", cat:"mer", titre:"La côte ouest au coucher du soleil", adresse:"Promenade de la côte ouest", ll:[36.45254,28.21654],
+   texte:["La côte ouest est plus sauvage et plus venteuse : galets, vagues, et presque personne hors saison.",
+          "C'est le côté du coucher du soleil, vers 17 h en novembre."],
+   tip:"Gyros Pita (28is Oktovriou) n'est qu'à 5-10 min : prenez-y un gyros et venez le manger face au soleil couchant."},
+
+  // ---- À emporter ----
+  {id:"steki", cat:"manger", titre:"Steki", adresse:"Rue Averof, près de la gare routière", ll:[36.44740,28.22470], prix:"€",
+   texte:["Petit snack à gyros et souvlaki que beaucoup tiennent pour le meilleur de Rhodes. Quelques tabourets seulement : on vient pour emporter.",
+          "Pita grillée, viande à la broche, tzatziki, frites dedans comme il se doit."],
+   tip:"Souvent une file : elle avance vite. Ensuite, 10 min à pied jusqu'au môle des moulins."},
+  {id:"agora", cat:"manger", titre:"Nouvelle Agora (Nea Agora)", adresse:"Face au port de Mandraki", ll:[36.44767,28.22489], prix:"€",
+   texte:["Le grand marché heptagonal construit par les Italiens en 1925, avec sa cour intérieure et son kiosque central. Autour de la cour : souvlaki, loukoumades (beignets au miel), cafés, fruits.",
+          "Pratique pour tout trouver d'un coup avant d'aller sur le port."],
+   tip:"Choisissez un comptoir fréquenté par les Rhodiens plutôt que ceux qui affichent des photos des plats."},
+  {id:"koukos", cat:"manger", titre:"Koukos", adresse:"Nik. Mandilara 20-22", ll:[36.45132,28.22023], prix:"€ – €€",
+   texte:["Maison traditionnelle au décor de brocante (lampes, gramophones, oiseaux en cage) célèbre pour ses pitas feuilletées maison : tyropita au fromage, spanakopita aux épinards, pita à la viande.",
+          "Aussi pâtisseries et café à emporter."],
+   tip:"Commandez au comptoir des pitas à emporter, puis 5 min à pied jusqu'à la plage d'Elli."},
+  {id:"gyrospita", cat:"manger", titre:"Gyros Pita", adresse:"28is Oktovriou 96", ll:[36.4502,28.2178], prix:"€", q:"Gyros Pita 28is Oktovriou 96 Rhodes",
+   texte:["Petite affaire familiale qui fait du gyros depuis 1984, réputée pour sa pita fine « à la rhodienne » et ses prix doux.",
+          "Une adresse de quartier, fréquentée par les habitants."],
+   tip:"Position approximative sur la carte : le bouton « Y aller » cherche l'adresse exacte. Côte ouest pour le coucher du soleil juste après."},
+  {id:"kouloura", cat:"manger", titre:"Koulouradès (boulangerie)", adresse:"Rue Karpathou", ll:[36.44777,28.22431], prix:"€",
+   texte:["Petite boulangerie de koulouri, ces anneaux de pain au sésame que les Grecs mangent à toute heure, et de pâtisseries simples.",
+          "Le plus économique des en-cas, parfait pour une balade."],
+   tip:"Juste derrière la Nouvelle Agora : prenez-en deux ou trois pour la route."},
+  {id:"hermes", cat:"manger", titre:"Hermes Greek Grill House", adresse:"Rue Sofokleous 7, vieille ville", ll:[36.44259,28.22764], prix:"€",
+   texte:["Grill simple et rapide à l'intérieur des remparts : souvlaki, gyros et pitas à emporter, sans les prix des terrasses touristiques.",
+          "Pratique si vous êtes dans le sud de la vieille ville ou le quartier juif."],
+   tip:"Sortez ensuite par la porte de la Mer et mangez sur le quai face aux bateaux."},
+  {id:"corner", cat:"manger", titre:"Old Town Corner Bakery", adresse:"Rue Omirou, vieille ville", ll:[36.44088,28.22460], prix:"€",
+   texte:["Boulangerie de quartier dans le sud de la vieille ville : pitas au fromage ou aux épinards, petits pains, viennoiseries, café.",
+          "Bonne étape au milieu des ruelles d'Agios Fanourios."],
+   tip:"Idéal en milieu de balade entre les ruelles du sud et les douves."},
+  {id:"gelatiamo", cat:"manger", titre:"Gelatiamo", adresse:"Ioanni Kazouli 9", ll:[36.45212,28.22244], prix:"€",
+   texte:["Glacier artisanal italien à deux pas de la mosquée Murad Reis et de la plage d'Elli.",
+          "Pour le dessert, en cornet, face à la mer."],
+   tip:"Hors saison, horaires réduits : passez plutôt l'après-midi."}
+];
+
+// ---------- Carte ----------
+const map = L.map('map', {zoomControl:false, tap:true}).setView([36.4475,28.2245], 15);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom:19, attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+}).addTo(map);
+
+const active = new Set(Object.keys(CATS));
+const markers = {};
+let current = null, meMarker = null, meLL = null;
+
+function pinHTML(p, cls=''){
+  return `<div class="pin ${cls}" style="--c:${CATS[p.cat].c}">${CATS[p.cat].ico}</div>`;
+}
+function icon(p, isActive){
+  return L.divIcon({className:'', html:pinHTML(p, isActive?'active':''), iconSize:[34,34], iconAnchor:[17,17]});
+}
+
+PLACES.forEach(p => {
+  const m = L.marker(p.ll, {icon:icon(p,false), title:p.titre, riseOnHover:true});
+  m.on('click', () => openPlace(p.id));
+  markers[p.id] = m;
+});
+
+function refresh(){
+  PLACES.forEach(p => {
+    if (active.has(p.cat)) markers[p.id].addTo(map); else map.removeLayer(markers[p.id]);
+  });
+}
+
+// ---------- Filtres ----------
+const chips = document.getElementById('chips');
+Object.entries(CATS).forEach(([k, ca]) => {
+  const b = document.createElement('button');
+  b.className = 'chip'; b.style.setProperty('--c', ca.c); b.setAttribute('aria-pressed','true');
+  b.innerHTML = `<span class="dot"></span>${ca.nom}`;
+  b.onclick = () => {
+    if (active.has(k)) active.delete(k); else active.add(k);
+    b.setAttribute('aria-pressed', active.has(k));
+    refresh();
+  };
+  chips.appendChild(b);
+});
+
+// ---------- Encadré ----------
+const sheet = document.getElementById('sheet');
+const sTitle = document.getElementById('sheet-title');
+const sBody = document.getElementById('sheet-body');
+const wide = () => window.matchMedia('(min-width:900px)').matches;
+
+function openSheet(){ sheet.classList.add('open'); sBody.scrollTop = 0; }
+function closeSheet(){
+  sheet.classList.remove('open');
+  if (current){ markers[current].setIcon(icon(PLACES.find(x=>x.id===current), false)); current = null; }
+}
+document.getElementById('sheet-close').onclick = closeSheet;
+map.on('click', closeSheet);
+
+function dist(ll){
+  if (!meLL) return '';
+  const d = map.distance(meLL, ll);
+  return d < 1000 ? `${Math.round(d/10)*10} m` : `${(d/1000).toFixed(1).replace('.',',')} km`;
+}
+
+function openPlace(id){
+  const p = PLACES.find(x => x.id === id);
+  if (current && current !== id) markers[current].setIcon(icon(PLACES.find(x=>x.id===current), false));
+  current = id;
+  markers[id].setIcon(icon(p, true));
+  const ca = CATS[p.cat];
+  sTitle.innerHTML = `<span class="tag" style="--c:${ca.c}">${ca.nom}</span>`;
+  const nav = `https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=${p.q ? encodeURIComponent(p.q) : p.ll[0]+','+p.ll[1]}`;
+  const d = dist(p.ll);
+  sBody.innerHTML = `
+    <h2>${p.titre}</h2>
+    <div class="meta">${p.prix ? `<span class="prix">${p.prix}</span> · ` : ''}${p.adresse}${d ? ' · à '+d : ''}</div>
+    <div class="block">${p.texte.map(t=>`<p>${t}</p>`).join('')}</div>
+    <div class="today"><b>Le bon tuyau</b>${p.tip}</div>
+    <div class="actions">
+      <a class="btn primary" href="${nav}" target="_blank" rel="noopener">Y aller à pied</a>
+      <button class="btn ghost" id="btn-next">Lieu suivant →</button>
+    </div>`;
+  document.getElementById('btn-next').onclick = () => {
+    const vis = PLACES.filter(x => active.has(x.cat));
+    const i = vis.findIndex(x => x.id === id);
+    const n = vis[(i + 1) % vis.length];
+    map.flyTo(n.ll, Math.max(map.getZoom(), 15), {duration:.6});
+    openPlace(n.id);
+  };
+  openSheet();
+  if (wide()) { map.panTo(p.ll, {animate:true}); return; }
+  // centre le lieu dans la partie visible au-dessus de l'encadré
+  const r = map.getContainer().getBoundingClientRect();
+  const visible = Math.max(80, window.innerHeight - sheet.offsetHeight - r.top);
+  const pt = map.project(p.ll, map.getZoom());
+  map.panTo(map.unproject(pt.add([0, r.height/2 - visible/2]), map.getZoom()), {animate:true});
+}
+
+function openList(){
+  closeSheet();
+  sTitle.innerHTML = `<div class="kicker" style="color:var(--text-3)">${meLL ? 'Du plus proche au plus loin' : 'Tous les lieux'}</div>`;
+  let list = PLACES.filter(x => active.has(x.cat));
+  if (meLL) list = [...list].sort((a,b) => map.distance(meLL,a.ll) - map.distance(meLL,b.ll));
+  sBody.innerHTML = `<h2>Les lieux</h2>` + list.map(p => `
+    <div class="item" data-id="${p.id}">
+      <div class="pin" style="--c:${CATS[p.cat].c};flex:none">${CATS[p.cat].ico}</div>
+      <div><div class="t">${p.titre}</div><div class="s" style="--c:${CATS[p.cat].c}"><span class="dot"></span>${CATS[p.cat].nom}${p.prix ? ' · '+p.prix : ''}</div></div>
+      <div class="d">${dist(p.ll)}</div>
+    </div>`).join('');
+  sBody.querySelectorAll('.item').forEach(el => el.onclick = () => {
+    const p = PLACES.find(x => x.id === el.dataset.id);
+    map.setView(p.ll, 16);
+    openPlace(p.id);
+  });
+  openSheet();
+}
+
+function openInfo(){
+  closeSheet();
+  sTitle.innerHTML = `<div class="kicker" style="color:var(--text-3)">Mode d'emploi</div>`;
+  sBody.innerHTML = `<div class="intro">
+    <h2>Rhodes, <em>au-delà des incontournables</em></h2>
+    <p>Pour quelques heures autour de la vieille ville, une fois le palais, la rue des Chevaliers, l'hôpital, Monte Smith et Rodini faits. Touchez un point pour la description et un bon tuyau. ◎ vous situe, ☰ liste les lieux du plus proche au plus loin.</p>
+    ${Object.values(CATS).map(ca=>`<div class="cat" style="--c:${ca.c}"><span class="dot"></span><div><b>${ca.nom}</b><br><span style="font-size:14px">${ca.resume}</span></div></div>`).join('')}
+    <p style="margin-top:14px"><b>Balade conseillée (3-4 h) :</b> ruelles du sud et Agios Fanourios → quartier juif → porte de la Mer → douves depuis la porte d'Amboise → Nouvelle Agora (on achète à manger) → pique-nique au môle des moulins → front de mer italien → Murad Reis → pointe nord au coucher du soleil (vers 17 h).</p>
+    <p class="muted">Mi-novembre : hors saison, certains lieux ferment tôt ou certains jours. Vérifiez sur place.</p>
+  </div>`;
+  openSheet();
+}
+document.getElementById('btn-list').onclick = openList;
+document.getElementById('btn-info').onclick = openInfo;
+
+// ---------- Géolocalisation ----------
+document.getElementById('btn-loc').onclick = () => {
+  if (!navigator.geolocation) return alert("Géolocalisation indisponible sur cet appareil.");
+  navigator.geolocation.watchPosition(pos => {
+    const first = !meLL;
+    meLL = [pos.coords.latitude, pos.coords.longitude];
+    if (!meMarker) meMarker = L.marker(meLL, {icon:L.divIcon({className:'', html:'<div class="me"></div>', iconSize:[18,18], iconAnchor:[9,9]}), interactive:false, zIndexOffset:1000}).addTo(map);
+    else meMarker.setLatLng(meLL);
+    if (first) map.setView(meLL, 15);
+  }, () => alert("Impossible de vous localiser (autorisez la position dans le navigateur)."), {enableHighAccuracy:true});
+  if (meLL) map.setView(meLL, 15);
+};
+
+refresh();
+if (!localStorage.getItem('rhodes-vu')) { openInfo(); localStorage.setItem('rhodes-vu','1'); }
+</script>
+</body>
+</html>
