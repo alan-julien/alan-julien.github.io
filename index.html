@@ -46,7 +46,9 @@ const PAGES = [
   {titre:"La science des couleurs", tag:"Tutoriel · Couleurs", url:"https://alan-julien.github.io/science-des-couleurs/",
    desc:"Tutoriel interactif en 9 étapes : lumière, perception, teinte/valeur/chroma, les 12 saisons de la colorimétrie et les réglages d'une photo, avec curseurs et défis."},
   {titre:"L’art d’assortir", tag:"Atelier · Vêtements", url:"https://alan-julien.github.io/art-d-assortir/",
-   desc:"Apprendre à assortir ses vêtements avec sa palette de saisons : neutres et capsule, roue des harmonies, 60/30/10, matières et motifs, règles et mythes, cabine d’essayage jugée, jeu et lookbook par occasion."}
+   desc:"Apprendre à assortir ses vêtements avec sa palette de saisons : neutres et capsule, roue des harmonies, 60/30/10, matières et motifs, règles et mythes, cabine d’essayage jugée, jeu et lookbook par occasion."},
+  {titre:"Chemins de table", tag:"Atelier · Couture", url:"https://alan-julien.github.io/chemins-de-table/",
+   desc:"Plan de découpe d’un tissu en chemins de table : tables carrées combinées ou rectangulaires, marges, tombé, coupon. Calcule les coupes et les range pour perdre le moins de tissu."}
 ];
 document.getElementById('liste').innerHTML = PAGES.map(p => `
   <a class="card" href="${p.url}">

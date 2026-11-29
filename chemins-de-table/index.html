@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chemins de table — plan de découpe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,500;0,600;1,500;1,600&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f7f5ee; --indigo:#2c2a54; --chataigne:#8a5137;
+  --ink:#2c2723; --text-2:#6b6258; --text-3:#9a9084; --border:#e2dccf; --fill:#efece2; --surface:#fbfaf5;
+  --indigo-hover:#211f42;
+  --ok:#3b6b3f; --ok-bg:#e6ede1; --ok-tx:#315833;
+  --err:#a13a31; --err-bg:#efdedb; --err-tx:#7f2f28;
+  --s1:#4f6fd6; --s2:#d1734f; --s3:#1f9aa8; --s4:#bd8420; --s5:#b060a0; --s6:#3f9f6a;
+  --elev-1:0 6px 20px rgba(44,39,35,.09);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.6 'Sora',system-ui,sans-serif}
+.num,input[type=number]{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+main{max-width:1100px;margin:0 auto;padding:48px 20px 80px}
+.kicker{font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--chataigne)}
+h1{font:600 44px/1.08 'Cormorant',Georgia,serif;margin:8px 0 12px;color:var(--indigo)}
+h1 em{font-style:italic}
+h2{font:600 30px/1.15 'Cormorant',Georgia,serif;margin:0 0 16px;color:var(--indigo)}
+h3{font:600 20px/1.3 'Sora',sans-serif;margin:0 0 8px}
+.lede{font-size:18px;line-height:1.5;color:var(--text-2);max-width:720px;margin:0 0 32px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:26px;margin-bottom:26px}
+.card{background:var(--surface);border-radius:6px;box-shadow:var(--elev-1);padding:26px}
+.card h3{margin-bottom:16px}
+.f{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.f label{font-size:13px;font-weight:500;color:var(--text-2);line-height:1.35}
+.f label small{display:block;color:var(--text-3);font-size:12px}
+input[type=number],select{font:500 14px 'Sora',sans-serif;color:var(--ink);background:var(--paper);border:1px solid var(--border);border-radius:4px;padding:8px 10px;width:96px;text-align:right}
+select{width:auto;text-align:left;max-width:100%}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--indigo);outline-offset:1px}
+.unit{font-size:12px;color:var(--text-3);margin-left:4px}
+.f .in{display:flex;align-items:center;flex:none}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--text-2);margin-top:6px}
+.chk input{margin-top:4px;accent-color:var(--indigo)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--text-2);text-align:left;background:var(--fill);padding:10px 12px}
+td{padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:middle}
+th.r,td.r{text-align:right}
+td input[type=number]{width:80px}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:8px;vertical-align:baseline}
+button{font:600 14px 'Sora',sans-serif;border-radius:4px;border:1px solid var(--indigo);padding:9px 16px;cursor:pointer;background:transparent;color:var(--indigo)}
+button.primary{background:var(--indigo);color:#eef0f7}
+button.primary:hover{background:var(--indigo-hover)}
+button.x{border:none;color:var(--text-3);padding:4px 8px;font-size:18px;line-height:1}
+button.x:hover{color:var(--err)}
+.row-actions{display:flex;gap:12px;margin-top:16px;flex-wrap:wrap}
+.banner{border-radius:6px;padding:16px 20px;font-weight:500;margin-bottom:26px}
+.banner.ok{background:var(--ok-bg);color:var(--ok-tx);border-left:4px solid var(--ok)}
+.banner.err{background:var(--err-bg);color:var(--err-tx);border-left:4px solid var(--err)}
+.banner ul{margin:6px 0 0;padding-left:20px;font-weight:400;font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:26px;margin-bottom:26px}
+.kpi{background:var(--surface);border-radius:6px;box-shadow:var(--elev-1);padding:22px 26px}
+.kpi .v{font:600 34px/1 'Sora',sans-serif;color:var(--indigo);font-variant-numeric:tabular-nums}
+.kpi .v small{font-size:14px;color:var(--text-3);font-weight:500}
+.kpi .l{font-size:13px;color:var(--text-2);margin-top:8px}
+.figure{border:1px solid var(--border);border-radius:6px;background:var(--surface);padding:12px;overflow-x:auto}
+.figure svg{display:block;width:100%;height:auto;min-width:640px}
+.cap{font-size:12px;color:var(--text-3);margin-top:8px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--text-2);margin:12px 0 0}
+.lane{margin:0 0 6px;font-size:14px}
+.lane b{font-weight:600}
+.muted{color:var(--text-3)}
+section{margin-bottom:40px}
+footer{font-size:12px;color:var(--text-3);margin-top:40px}
+@media(max-width:640px){h1{font-size:34px}td,th{padding:8px 6px}td input[type=number]{width:62px}}
+@media print{body{background:#fff}.card,.kpi{box-shadow:none;border:1px solid var(--border)}button,.row-actions,#params{display:none}}
+</style>
+</head>
+<body>
+<main>
+  <div class="kicker">Atelier couture</div>
+  <h1>Chemins de table, <em>sans chute inutile</em></h1>
+  <p class="lede">Décris tes tables, la largeur et les marges des chemins, puis ton tissu : l’appli calcule les coupes et les range dans le coupon pour en consommer le moins possible. Tout est en centimètres. Les valeurs de départ ne sont que des exemples.</p>
+
+  <div id="params">
+  <div class="grid">
+    <div class="card">
+      <h3>1 · Les tables du café</h3>
+      <div class="f"><label>Côté d’une table carrée</label><span class="in"><input type="number" id="carre" min="0" step="0.5"><span class="unit">cm</span></span></div>
+      <div class="f"><label>Table rectangulaire : longueur</label><span class="in"><input type="number" id="rectL" min="0" step="0.5"><span class="unit">cm</span></span></div>
+      <div class="f"><label>Table rectangulaire : largeur</label><span class="in"><input type="number" id="rectl" min="0" step="0.5"><span class="unit">cm</span></span></div>
+      <p class="cap">Les tables carrées combinées se touchent bord à bord : 3 carrés = 3 × le côté.</p>
+    </div>
+    <div class="card">
+      <h3>2 · Les chemins</h3>
+      <div class="f"><label>Largeur finie du chemin</label><span class="in"><input type="number" id="chW" min="0" step="0.5"><span class="unit">cm</span></span></div>
+      <div class="f"><label>Marge de couture en largeur<small>de chaque côté</small></label><span class="in"><input type="number" id="mW" min="0" step="0.1"><span class="unit">cm</span></span></div>
+      <div class="f"><label>Marge de couture en longueur<small>à chaque extrémité (ourlet)</small></label><span class="in"><input type="number" id="mL" min="0" step="0.1"><span class="unit">cm</span></span></div>
+      <div class="f"><label>Tombé par défaut<small>à chaque extrémité, modifiable par table</small></label><span class="in"><input type="number" id="drop" min="0" step="0.5"><span class="unit">cm</span></span></div>
+    </div>
+    <div class="card">
+      <h3>3 · Le tissu</h3>
+      <div class="f"><label>Longueur du coupon</label><span class="in"><input type="number" id="fabL" min="0" step="1"><span class="unit">cm</span></span></div>
+      <div class="f"><label>Largeur du tissu</label><span class="in"><input type="number" id="fabW" min="0" step="1"><span class="unit">cm</span></span></div>
+      <label class="chk"><input type="checkbox" id="rot"><span>Autoriser à couper en travers du tissu (le sens du fil n’est alors plus respecté : à éviter pour un tissu à motif ou qui tombe).</span></label>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:40px">
+    <h3>4 · Les chemins à faire</h3>
+    <table>
+      <thead><tr><th>Table</th><th class="r">Quantité</th><th class="r">Tombé (cm)</th><th class="r">Chemin fini</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="row-actions">
+      <button class="primary" id="add">+ Ajouter une ligne</button>
+      <button id="clear">Tout vider</button>
+    </div>
+  </div>
+  </div>
+
+  <section id="result">
+    <h2>Le plan de découpe</h2>
+    <div id="banner"></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="figure"><div id="plan"></div></div>
+    <div class="cap" id="plancap"></div>
+    <div class="legend" id="legend"></div>
+  </section>
+
+  <section>
+    <h2>Liste de coupe</h2>
+    <div class="card"><div style="overflow-x:auto"><table id="cuts"></table></div></div>
+  </section>
+
+  <section>
+    <h2>Bandes, dans l’ordre</h2>
+    <div class="card" id="lanes"></div>
+    <div class="row-actions"><button onclick="window.print()">Imprimer</button></div>
+  </section>
+
+  <footer>Largeur coupée = largeur finie + 2 marges de couture. Longueur coupée = longueur de la table + 2 tombés + 2 marges de longueur. Les réglages sont gardés dans ce navigateur.</footer>
+</main>
+
+<script>
+const TYPES = {
+  c1:{nom:'1 carré',      k:1, c:'--s1'},
+  c2:{nom:'2 carrés',     k:2, c:'--s2'},
+  c3:{nom:'3 carrés',     k:3, c:'--s3'},
+  c4:{nom:'4 carrés',     k:4, c:'--s4'},
+  rl:{nom:'Rectangle, dans la longueur', c:'--s5'},
+  rc:{nom:'Rectangle, dans la largeur',  c:'--s6'}
+};
+const KEY='chemins-de-table-v1';
+const DEF={carre:70,rectL:120,rectl:70,chW:30,mW:1.5,mL:2,drop:20,fabL:600,fabW:140,rot:false,
+  rows:[{t:'c1',q:6,d:''},{t:'c2',q:4,d:''},{t:'c3',q:1,d:''},{t:'rl',q:2,d:''}]};
+let S;
+try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=structuredClone(DEF)}
+const $=id=>document.getElementById(id);
+const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:0};
+const fmt=n=>(Math.round(n*10)/10).toString().replace('.',',');
+const fm=cm=>{const m=cm/100;return fmt(cm)+' cm <span class="muted">('+(Math.round(m*100)/100).toString().replace('.',',')+' m)</span>'};
+const fmPlain=cm=>fmt(cm)+' cm ('+(Math.round(cm)/100).toString().replace('.',',')+' m)';
+
+/* ---------- Saisie ---------- */
+const FIELDS=['carre','rectL','rectl','chW','mW','mL','drop','fabL','fabW'];
+FIELDS.forEach(f=>{$(f).value=S[f];$(f).addEventListener('input',()=>{S[f]=num($(f).value);changed()})});
+$('rot').checked=!!S.rot;
+$('rot').addEventListener('change',()=>{S.rot=$('rot').checked;changed()});
+
+function tableLen(t){
+  if(t==='rl')return S.rectL; if(t==='rc')return S.rectl;
+  return TYPES[t].k*S.carre;
+}
+function renderRows(){
+  $('rows').innerHTML=S.rows.map((r,i)=>`<tr>
+    <td><span class="sw" style="background:var(${TYPES[r.t].c})"></span><select data-i="${i}" data-k="t">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}" ${k===r.t?'selected':''}>${v.nom}</option>`).join('')}</select></td>
+    <td class="r"><input type="number" min="0" step="1" data-i="${i}" data-k="q" value="${r.q}"></td>
+    <td class="r"><input type="number" min="0" step="0.5" data-i="${i}" data-k="d" value="${r.d}" placeholder="${fmt(S.drop)}"></td>
+    <td class="r num" id="fin${i}"></td>
+    <td class="r"><button class="x" data-del="${i}" title="Supprimer cette ligne" aria-label="Supprimer cette ligne">×</button></td></tr>`).join('')
+    || '<tr><td colspan="5" class="muted">Aucune ligne. Ajoute une table.</td></tr>';
+}
+$('rows').addEventListener('input',e=>{const el=e.target,i=+el.dataset.i,k=el.dataset.k;if(k==null)return;
+  S.rows[i][k]=k==='t'?el.value:(k==='d'&&el.value===''?'':num(el.value));
+  if(k==='t'){renderRows()} changed()});
+$('rows').addEventListener('click',e=>{const d=e.target.dataset.del;if(d==null)return;S.rows.splice(+d,1);renderRows();changed()});
+$('add').onclick=()=>{S.rows.push({t:'c1',q:1,d:''});renderRows();changed()};
+$('clear').onclick=()=>{S.rows=[];renderRows();changed()};
+
+/* ---------- Pièces ---------- */
+function buildPieces(){
+  const groups=[],pieces=[];
+  S.rows.forEach((r,gi)=>{
+    const q=Math.max(0,Math.floor(r.q||0)); if(!q)return;
+    const drop=r.d===''?S.drop:num(r.d);
+    const tl=tableLen(r.t), fin=tl+2*drop, len=fin+2*S.mL, w=S.chW+2*S.mW;
+    groups.push({idx:gi,t:r.t,q,drop,tl,fin,len,w,code:''});
+  });
+  // regroupe les lignes identiques (même type, même tombé) pour la liste de coupe
+  const merged=[];
+  groups.forEach(g=>{const m=merged.find(x=>x.t===g.t&&x.drop===g.drop);if(m)m.q+=g.q;else merged.push({...g})});
+  merged.sort((a,b)=>b.len-a.len);
+  merged.forEach((g,i)=>{g.code=String.fromCharCode(65+i%26)+(i>=26?Math.floor(i/26):'');
+    for(let n=1;n<=g.q;n++)pieces.push({g,len:g.len,w:g.w,name:g.code+n})});
+  return {groups:merged,pieces};
+}
+
+/* ---------- Calcul ---------- */
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+function solveLanes(pieces,k){
+  const n=pieces.length,lens=pieces.map(p=>p.len),R=rng(12345);
+  const score=loads=>{let mk=0,sq=0;for(const l of loads){if(l>mk)mk=l;sq+=l*l}return[mk,sq]};
+  const better=(a,b)=>a[0]<b[0]-1e-9||(Math.abs(a[0]-b[0])<=1e-9&&a[1]>b[1]+1e-6);
+  let best=null,bestS=null;
+  const restarts=n>60?15:40;
+  for(let r=0;r<restarts;r++){
+    const order=[...Array(n).keys()].sort((a,b)=>lens[b]*(r?1+R()*.4:1)-lens[a]*(r?1+R()*.4:1));
+    const as=new Array(n),loads=new Array(k).fill(0);
+    for(const i of order){let j=0;for(let x=1;x<k;x++)if(loads[x]<loads[j])j=x;as[i]=j;loads[j]+=lens[i]}
+    let s=score(loads),imp=true,pass=0;
+    while(imp&&pass++<40){imp=false;
+      for(let i=0;i<n;i++){
+        for(let j=0;j<k;j++){ if(j===as[i])continue;
+          const a=as[i];loads[a]-=lens[i];loads[j]+=lens[i];const ns=score(loads);
+          if(better(ns,s)){as[i]=j;s=ns;imp=true}else{loads[a]+=lens[i];loads[j]-=lens[i]}}
+        for(let m=i+1;m<n;m++){const a=as[i],b=as[m];if(a===b||lens[i]===lens[m])continue;
+          const d=lens[m]-lens[i];loads[a]+=d;loads[b]-=d;const ns=score(loads);
+          if(better(ns,s)){as[i]=b;as[m]=a;s=ns;imp=true}else{loads[a]-=d;loads[b]+=d}}
+      }}
+    if(!best||better(s,bestS)){best=as.slice();bestS=s}
+  }
+  const lanes=Array.from({length:k},()=>[]);
+  pieces.forEach((p,i)=>lanes[best[i]].push(p));
+  const placed=[];
+  lanes.forEach((ln,j)=>{ln.sort((a,b)=>b.len-a.len);let x=0;ln.forEach(p=>{placed.push({p,x,y:j*p.w,w:p.len,h:p.w,rot:false});x+=p.len})});
+  return {placed,used:bestS[0],lanes};
+}
+
+function solveRects(pieces,W){
+  const BIG=1e6,R=rng(777);
+  function run(order){
+    let free=[{x:0,y:0,w:BIG,h:W}],out=[],used=0;
+    for(const p of order){
+      let b=null;
+      for(const f of free)for(const rot of [false,true]){
+        const pw=rot?p.w:p.len,ph=rot?p.len:p.w; if(rot&&p.len===p.w)continue;
+        if(pw<=f.w+1e-9&&ph<=f.h+1e-9){const s1=f.x+pw,s2=f.y;
+          if(!b||s1<b.s1-1e-9||(Math.abs(s1-b.s1)<1e-9&&s2<b.s2)){b={s1,s2,x:f.x,y:f.y,pw,ph,rot}}}}
+      if(!b)return null;
+      out.push({p,x:b.x,y:b.y,w:b.pw,h:b.ph,rot:b.rot});used=Math.max(used,b.x+b.pw);
+      const nf=[];
+      for(const f of free){
+        if(b.x>=f.x+f.w||b.x+b.pw<=f.x||b.y>=f.y+f.h||b.y+b.ph<=f.y){nf.push(f);continue}
+        if(b.x>f.x)nf.push({x:f.x,y:f.y,w:b.x-f.x,h:f.h});
+        if(b.x+b.pw<f.x+f.w)nf.push({x:b.x+b.pw,y:f.y,w:f.x+f.w-b.x-b.pw,h:f.h});
+        if(b.y>f.y)nf.push({x:f.x,y:f.y,w:f.w,h:b.y-f.y});
+        if(b.y+b.ph<f.y+f.h)nf.push({x:f.x,y:b.y+b.ph,w:f.w,h:f.y+f.h-b.y-b.ph});
+      }
+      free=nf.filter((a,i)=>!nf.some((c,j)=>j!==i&&c.x<=a.x+1e-9&&c.y<=a.y+1e-9&&c.x+c.w>=a.x+a.w-1e-9&&c.y+c.h>=a.y+a.h-1e-9&&(c.w>a.w||c.h>a.h||j<i)));
+    }
+    return {placed:out,used};
+  }
+  let best=null;
+  const base=[...pieces].sort((a,b)=>b.len-a.len);
+  for(let r=0;r<150;r++){
+    const o=r===0?base:[...pieces].map(p=>[p,p.len*(1+R()*.5)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+    const res=run(o);if(res&&(!best||res.used<best.used-1e-9))best=res;
+  }
+  return best;
+}
+
+function compute(){
+  const {groups,pieces}=buildPieces();
+  const res={groups,pieces,errors:[],warns:[]};
+  if(!pieces.length){res.errors.push('Aucun chemin à faire : ajoute des tables.');return res}
+  if(S.fabW<=0||S.fabL<=0){res.errors.push('Indique la longueur et la largeur du tissu.');return res}
+  const bad=groups.find(g=>g.len<=0||g.w<=0);
+  if(bad){res.errors.push('Une dimension de chemin vaut zéro : vérifie la taille des tables et la largeur.');return res}
+  const w=pieces[0].w, k=Math.floor(S.fabW/w+1e-9);
+  const tooLong=groups.filter(g=>g.len>S.fabL+1e-9);
+  const lanesOK=k>=1;
+  let sol=null;
+  if(lanesOK)sol=solveLanes(pieces,k);
+  if(S.rot){
+    const r=solveRects(pieces,S.fabW);
+    if(r&&(!sol||r.used<sol.used-1e-9)){sol={placed:r.placed,used:r.used,lanes:null,rotated:true}}
+  }
+  if(!sol){
+    res.errors.push(`Le chemin coupé fait ${fmt(w)} cm de large : il ne rentre pas dans un tissu de ${fmt(S.fabW)} cm${S.rot?' (même en travers, la longueur dépasse)':''}. Active « couper en travers » ou réduis la largeur.`);
+    return res;
+  }
+  res.sol=sol;res.k=k;res.w=w;
+  res.area=pieces.reduce((s,p)=>s+p.len*p.w,0);
+  res.zoneArea=sol.used*S.fabW;
+  res.waste=res.zoneArea-res.area;
+  res.remain=S.fabL-sol.used;
+  if(tooLong.length)res.warns.push('Un chemin coupé ('+fmt(Math.max(...tooLong.map(g=>g.len)))+' cm) est plus long que le coupon : il faudrait le faire en deux morceaux cousus.');
+  const sums=sol.placed.some(x=>x.rot);
+  if(sums)res.warns.push('Certains chemins sont coupés en travers du tissu (repérés en pointillés).');
+  if(lanesOK&&!sol.rotated){const left=S.fabW-k*w;if(left>=0.05)res.warns.push(`${k} bande${k>1?'s':''} de ${fmt(w)} cm dans la largeur : il reste ${fmt(left)} cm de chute sur le côté.`)}
+  return res;
+}
+
+/* ---------- Affichage ---------- */
+function niceStep(L){const t=L/10;const p=Math.pow(10,Math.floor(Math.log10(t)));for(const m of [1,2,5,10])if(m*p>=t)return m*p;return 10*p}
+
+function render(res){
+  // longueurs finies dans le tableau
+  S.rows.forEach((r,i)=>{const el=$('fin'+i);if(!el)return;
+    const d=r.d===''?S.drop:num(r.d);el.textContent=fmt(tableLen(r.t)+2*d)+' × '+fmt(S.chW)+' cm'});
+  const ban=$('banner');
+  if(res.errors.length||!res.sol){
+    ban.innerHTML='<div class="banner err">'+res.errors.map(e=>'<div>'+e+'</div>').join('')+'</div>';
+    $('kpis').innerHTML='';$('plan').innerHTML='';$('plancap').textContent='';$('legend').innerHTML='';
+    $('cuts').innerHTML='';$('lanes').innerHTML='';return;
+  }
+  const {sol}=res,ok=sol.used<=S.fabL+1e-9;
+  ban.innerHTML=`<div class="banner ${ok?'ok':'err'}">${ok
+    ?`Ça rentre : il te faut <b>${fmPlain(sol.used)}</b> de tissu, il en reste <b>${fmPlain(res.remain)}</b> sur ton coupon.`
+    :`Ça ne rentre pas : il faut <b>${fmPlain(sol.used)}</b> de tissu, il manque <b>${fmPlain(-res.remain)}</b>.`}
+    ${res.warns.length?'<ul>'+res.warns.map(w=>'<li>'+w+'</li>').join('')+'</ul>':''}</div>`;
+  const pct=res.zoneArea?res.waste/res.zoneArea*100:0;
+  $('kpis').innerHTML=`
+   <div class="kpi"><div class="v">${fmt(sol.used)} <small>cm</small></div><div class="l">de tissu à utiliser, sur toute la largeur</div></div>
+   <div class="kpi"><div class="v">${fmt(res.remain)} <small>cm</small></div><div class="l">${res.remain>=0?'qui restent au bout du coupon, d’un seul tenant':'manquants'}</div></div>
+   <div class="kpi"><div class="v">${fmt(pct)} <small>%</small></div><div class="l">de chutes dans la partie utilisée</div></div>
+   <div class="kpi"><div class="v">${res.pieces.length}</div><div class="l">chemins à couper</div></div>`;
+
+  // plan SVG
+  const total=Math.max(S.fabL,sol.used),VW=1000,sc=VW/total,pad=30,H=S.fabW*sc;
+  const step=niceStep(total);
+  let g='';
+  for(let x=0;x<=total+1e-9;x+=step){g+=`<line x1="${pad+x*sc}" x2="${pad+x*sc}" y1="${pad-6}" y2="${pad}" stroke="#9a9084"/><text x="${pad+x*sc}" y="${pad-10}" font-size="11" text-anchor="middle" fill="#6b6258">${Math.round(x)}</text>`}
+  const v=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  let svg=`<svg viewBox="0 0 ${VW+2*pad} ${H+pad+30}" xmlns="http://www.w3.org/2000/svg" font-family="Sora, sans-serif" role="img" aria-label="Plan de découpe du tissu">`;
+  svg+=g;
+  svg+=`<rect x="${pad}" y="${pad}" width="${S.fabL*sc}" height="${H}" fill="#f7f5ee" stroke="#6b6258"/>`;
+  if(sol.used>S.fabL)svg+=`<rect x="${pad+S.fabL*sc}" y="${pad}" width="${(sol.used-S.fabL)*sc}" height="${H}" fill="#efdedb" stroke="#a13a31" stroke-dasharray="4 3"/>`;
+  svg+=`<rect x="${pad+sol.used*sc}" y="${pad}" width="${Math.max(0,S.fabL-sol.used)*sc}" height="${H}" fill="url(#h)" />
+   <defs><pattern id="h" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#e2dccf" stroke-width="2"/></pattern></defs>`;
+  sol.placed.forEach(q=>{
+    const col=v(TYPES[q.p.g.t].c),x=pad+q.x*sc,y=pad+q.y*sc,w=q.w*sc,h=q.h*sc;
+    svg+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${col}" fill-opacity=".28" stroke="${col}" stroke-width="1.5" ${q.rot?'stroke-dasharray="5 3"':''}/>`;
+    if(w>46&&h>16)svg+=`<text x="${x+w/2}" y="${y+h/2-(h>34?3:-4)}" font-size="${h>34?12:11}" font-weight="600" text-anchor="middle" fill="#2c2723">${q.p.name}</text>`;
+    if(w>46&&h>34)svg+=`<text x="${x+w/2}" y="${y+h/2+12}" font-size="10" text-anchor="middle" fill="#2c2723">${fmt(q.p.len)}</text>`;
+  });
+  // cotes
+  svg+=`<text x="${pad+sol.used*sc}" y="${pad+H+16}" font-size="11" text-anchor="middle" fill="#2c2a54" font-weight="600">${fmt(sol.used)} cm utilisés</text>`;
+  svg+=`<text x="${pad-6}" y="${pad+H/2}" font-size="11" text-anchor="middle" fill="#6b6258" transform="rotate(-90 ${pad-6} ${pad+H/2})">${fmt(S.fabW)} cm</text></svg>`;
+  $('plan').innerHTML=svg;
+  $('plancap').textContent='Le coupon est vu à plat : sa longueur court de gauche à droite (graduée en cm), sa largeur de haut en bas. Les hachures sont le reste du coupon.';
+  const used=[...new Set(res.groups.map(x=>x.t))];
+  $('legend').innerHTML=used.map(t=>`<span><span class="sw" style="background:var(${TYPES[t].c})"></span>${TYPES[t].nom}</span>`).join('');
+
+  // liste de coupe
+  $('cuts').innerHTML=`<thead><tr><th>Code</th><th>Table</th><th class="r">Quantité</th><th class="r">À couper (long. × larg.)</th><th class="r">Chemin fini</th><th class="r">Tombé</th></tr></thead><tbody>`+
+   res.groups.map(x=>`<tr><td><b>${x.code}</b></td><td><span class="sw" style="background:var(${TYPES[x.t].c})"></span>${TYPES[x.t].nom} <span class="muted">(${fmt(x.tl)} cm)</span></td><td class="r num">${x.q}</td><td class="r num"><b>${fmt(x.len)} × ${fmt(x.w)} cm</b></td><td class="r num">${fmt(x.fin)} × ${fmt(S.chW)} cm</td><td class="r num">${fmt(x.drop)} cm</td></tr>`).join('')+'</tbody>';
+
+  // bandes
+  if(sol.lanes){
+    $('lanes').innerHTML=sol.lanes.map((ln,i)=>{const tot=ln.reduce((s,p)=>s+p.len,0);
+      return `<p class="lane"><b>Bande ${i+1}</b> <span class="muted">(${fmt(res.w)} cm de large)</span> : ${ln.length?ln.map(p=>p.name+' <span class="muted">'+fmt(p.len)+'</span>').join(' + '):'<span class="muted">vide</span>'} = <b class="num">${fmt(tot)} cm</b> <span class="muted">· chute ${fmt(sol.used-tot)} cm</span></p>`}).join('')+
+      '<p class="cap">Coupe d’abord le coupon en bandes de la largeur indiquée, dans le sens de la longueur, puis chaque bande aux longueurs listées.</p>';
+  }else{
+    const pl=[...sol.placed].sort((a,b)=>a.x-b.x||a.y-b.y);
+    $('lanes').innerHTML='<p class="cap">Plan mixte (certains chemins en travers) : suis les positions ci-dessous, mesurées depuis le bord gauche (x) et le bord haut (y) du plan.</p>'+
+      pl.map(q=>`<p class="lane"><b>${q.p.name}</b> : ${fmt(q.w)} × ${fmt(q.h)} cm à x = ${fmt(q.x)}, y = ${fmt(q.y)}${q.rot?' <span class="muted">· en travers</span>':''}</p>`).join('');
+  }
+}
+
+let timer;
+function changed(){
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  clearTimeout(timer);timer=setTimeout(()=>render(compute()),120);
+}
+renderRows();render(compute());
+</script>
+</body>
+</html>
