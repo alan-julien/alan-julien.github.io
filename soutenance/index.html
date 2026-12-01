@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soutenance — suivi des invités</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,500;0,600;1,500;1,600&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f7f5ee; --indigo:#2c2a54; --indigo-hover:#211f42; --chataigne:#8a5137;
+  --ink:#2c2723; --text-2:#6b6258; --text-3:#9a9084; --border:#e2dccf; --fill:#efece2; --surface:#fbfaf5;
+  --on-indigo:#eef0f7;
+  --err:#a13a31; --err-bg:#efdedb; --err-tx:#7f2f28;
+  --ok:#3b6b3f; --ok-bg:#e6ede1; --ok-tx:#315833;
+  --elev-1:0 6px 20px rgba(44,39,35,.09); --elev-3:0 20px 48px rgba(44,39,35,.20);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 15px/1.5 'Sora',system-ui,sans-serif}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+main{max-width:1400px;margin:0 auto;padding:40px 20px 80px}
+.kicker{font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--chataigne)}
+h1{font:600 44px/1.08 'Cormorant',Georgia,serif;margin:6px 0 8px;color:var(--indigo)}
+h1 em{font-style:italic}
+h2{font:600 30px/1.15 'Cormorant',Georgia,serif;margin:0 0 18px;color:var(--indigo)}
+.lede{color:var(--text-2);margin:0 0 24px;max-width:720px}
+
+/* KPI */
+.kpis{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:24px}
+.kpi{background:var(--surface);border-radius:6px;box-shadow:var(--elev-1);padding:16px 22px;min-width:140px}
+.kpi .v{font:600 30px/1 'Sora',sans-serif;color:var(--indigo);font-variant-numeric:tabular-nums}
+.kpi .l{font-size:12px;font-weight:500;color:var(--text-2);margin-top:6px}
+
+/* Barre d'outils */
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.toolbar .grow{flex:1}
+.search{font:500 14px 'Sora',sans-serif;color:var(--ink);background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:8px 12px;min-width:220px}
+button{font:600 13px 'Sora',sans-serif;border-radius:4px;border:1px solid var(--indigo);padding:8px 14px;cursor:pointer;background:transparent;color:var(--indigo);white-space:nowrap}
+button.primary{background:var(--indigo);color:var(--on-indigo)}
+button.primary:hover{background:var(--indigo-hover)}
+button.ghost{border-color:transparent}
+button.danger{background:var(--err);border-color:var(--err);color:#fbeeec}
+button.danger-ghost{border-color:transparent;color:var(--err)}
+button.icon{border:none;padding:4px 7px;color:var(--text-3);font-size:16px;line-height:1}
+button.icon:disabled{opacity:.25;cursor:default}
+button.icon:hover{color:var(--indigo)}
+button.icon.del:hover{color:var(--err)}
+input:focus-visible,select:focus-visible,button:focus-visible,textarea:focus-visible{outline:2px solid var(--indigo);outline-offset:1px}
+
+/* Tableau */
+.wrap{background:var(--surface);border-radius:6px;box-shadow:var(--elev-1);overflow:auto;max-height:calc(100vh - 120px)}
+table{border-collapse:separate;border-spacing:0;font-size:14px;min-width:100%}
+th,td{border-bottom:1px solid var(--border);padding:7px 10px;vertical-align:middle;text-align:left}
+thead th{position:sticky;top:0;z-index:2;background:var(--fill);font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text-2);white-space:nowrap}
+thead th button.h{border:none;padding:2px 0;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;display:inline-flex;gap:6px;align-items:center}
+thead th button.h:hover{color:var(--indigo)}
+thead th button.h .t{font-size:10px;color:var(--text-3);letter-spacing:0}
+th.name,td.name{position:sticky;left:0;z-index:1;background:var(--surface);min-width:170px;border-right:1px solid var(--border)}
+thead th.name{z-index:3;background:var(--fill)}
+tfoot td{position:sticky;bottom:0;background:var(--fill);font-size:12px;color:var(--text-2);border-bottom:none;vertical-align:top}
+tfoot td.name{background:var(--fill);font-weight:600;color:var(--ink)}
+tbody tr:hover td{background:#f4f1e8}
+tbody tr:hover td.name{background:#f4f1e8}
+td.c-check{text-align:center}
+th.c-check{text-align:center}
+.cell-in{font:400 14px 'Sora',sans-serif;color:var(--ink);background:transparent;border:1px solid transparent;border-radius:4px;padding:5px 6px;width:100%;min-width:130px}
+.cell-in:hover{border-color:var(--border)}
+.cell-in:focus{background:#fff;border-color:var(--indigo);outline:none}
+td.name .cell-in{font-weight:600;min-width:150px}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--indigo);cursor:pointer;vertical-align:middle}
+input[type=date],input[type=datetime-local]{min-width:150px}
+select.cell-in{min-width:130px;cursor:pointer;appearance:none;-webkit-appearance:none}
+.chips{display:flex;flex-wrap:wrap;gap:4px;min-width:200px}
+.chip{font:500 12px 'Sora',sans-serif;border-radius:4px;border:1px solid var(--border);padding:3px 8px;background:transparent;color:var(--text-3);cursor:pointer}
+.chip:hover{border-color:var(--text-3)}
+.chip.on{color:#fff;border-color:transparent}
+.sel-pill{display:inline-block}
+.rowdel{opacity:0;transition:opacity .15s}
+tr:hover .rowdel,.rowdel:focus{opacity:1}
+@media (hover:none){.rowdel{opacity:1}}
+.addrow{display:flex;gap:8px;padding:10px;border-top:1px solid var(--border);background:var(--surface);position:sticky;left:0}
+.addrow input{flex:1;max-width:340px}
+.stat{display:block;white-space:nowrap}
+.stat b{color:var(--ink);font-weight:600}
+.empty{padding:40px;text-align:center;color:var(--text-3)}
+.foot{margin-top:20px;font-size:12px;color:var(--text-3);max-width:720px}
+.saved{font-size:12px;color:var(--text-3)}
+
+/* Modales */
+dialog{border:none;border-radius:6px;box-shadow:var(--elev-3);background:var(--surface);color:var(--ink);padding:28px;width:min(520px,94vw);max-height:90vh}
+dialog::backdrop{background:rgba(44,39,35,.35)}
+.field{margin-bottom:16px}
+.field>label{display:block;font-size:13px;font-weight:500;color:var(--text-2);margin-bottom:6px}
+.field .help{font-size:12px;color:var(--text-3);margin-top:5px}
+.input,.textarea,select.input{font:400 15px 'Sora',sans-serif;color:var(--ink);background:var(--paper);border:1px solid var(--border);border-radius:4px;padding:9px 11px;width:100%}
+.textarea{min-height:120px;resize:vertical}
+.typegrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.typegrid label{display:flex;gap:8px;align-items:center;border:1px solid var(--border);border-radius:4px;padding:8px 10px;cursor:pointer;font-size:13px}
+.typegrid label:has(input:checked){border-color:var(--indigo);background:#eceaf3;color:var(--indigo);font-weight:600}
+.typegrid input{accent-color:var(--indigo)}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opt{display:flex;gap:6px;align-items:center}
+.opt .sw{width:12px;height:12px;border-radius:3px;flex:none}
+.opt .input{padding:6px 9px;font-size:14px}
+.actions{display:flex;gap:8px;justify-content:flex-end;margin-top:22px;flex-wrap:wrap}
+.actions .left{margin-right:auto;display:flex;gap:4px}
+.warn{font-size:12px;color:var(--err-tx);background:var(--err-bg);border-radius:4px;padding:8px 10px;margin-top:8px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--indigo);color:var(--on-indigo);padding:10px 16px;border-radius:4px;font-size:13px;box-shadow:var(--elev-3);display:flex;gap:14px;align-items:center;z-index:10}
+.toast button{color:var(--on-indigo);border-color:var(--on-indigo);padding:4px 10px}
+@media (max-width:640px){h1{font-size:36px}main{padding:28px 12px 60px}.toolbar #q{flex:1 1 100%;min-width:0}.toolbar #sort{flex:1}.toolbar .grow{display:none}.kpi{flex:1 1 40%;padding:14px 16px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="kicker">Soutenance de thèse</div>
+  <h1>Suivi des <em>invités</em></h1>
+  <p class="lede">Un tableau à remplir au fil de l'eau. Clique sur le titre d'une colonne pour la renommer, changer son type ou la supprimer.</p>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="toolbar">
+    <input class="search" id="q" type="search" placeholder="Chercher un invité…">
+    <select class="search" id="sort" style="min-width:0" title="Trier"></select>
+    <span class="grow"></span>
+    <span class="saved" id="saved"></span>
+    <button id="bAddCol">+ Colonne</button>
+    <button id="bBulk">+ Plusieurs invités</button>
+    <button class="ghost" id="bMore">Sauvegarde…</button>
+  </div>
+
+  <div class="wrap">
+    <table id="tbl"><thead></thead><tbody></tbody><tfoot></tfoot></table>
+    <div class="addrow">
+      <input class="search" id="newName" placeholder="Nom d'un invité, puis Entrée">
+      <button class="primary" id="bAdd">Ajouter</button>
+    </div>
+  </div>
+
+  <p class="foot">Les données restent dans ce navigateur (rien n'est envoyé en ligne). Pour passer sur un autre appareil ou garder une copie : « Sauvegarde… » → exporter, puis importer de l'autre côté.</p>
+</main>
+
+<!-- Colonne -->
+<dialog id="dCol">
+  <form method="dialog" id="fCol">
+    <h2 id="dColTitle">Colonne</h2>
+    <div class="field"><label for="cName">Nom</label><input class="input" id="cName" required></div>
+    <div class="field"><label>Type</label>
+      <div class="typegrid" id="cTypes"></div>
+    </div>
+    <div class="field" id="cOptsWrap"><label>Choix possibles</label>
+      <div class="opts" id="cOpts"></div>
+      <button type="button" class="ghost" id="cAddOpt" style="margin-top:6px;padding-left:0">+ Ajouter un choix</button>
+    </div>
+    <div id="cWarn"></div>
+    <div class="actions">
+      <span class="left">
+        <button type="button" class="icon" id="cLeft" title="Déplacer à gauche">←</button>
+        <button type="button" class="icon" id="cRight" title="Déplacer à droite">→</button>
+        <button type="button" class="danger-ghost" id="cDel">Supprimer</button>
+      </span>
+      <button type="button" class="ghost" value="cancel" id="cCancel">Annuler</button>
+      <button type="submit" class="primary" id="cOk">Enregistrer</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Plusieurs invités -->
+<dialog id="dBulk">
+  <form method="dialog" id="fBulk">
+    <h2>Ajouter plusieurs invités</h2>
+    <div class="field"><label for="bulkTxt">Un nom par ligne</label>
+      <textarea class="textarea" id="bulkTxt" placeholder="Marie&#10;Thomas&#10;Léa"></textarea>
+      <div class="help">Tu peux coller une liste depuis tes notes ou un tableur.</div>
+    </div>
+    <div class="actions">
+      <button type="button" class="ghost" onclick="this.closest('dialog').close()">Annuler</button>
+      <button type="submit" class="primary">Ajouter</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Sauvegarde -->
+<dialog id="dMore">
+  <h2>Sauvegarde</h2>
+  <p style="color:var(--text-2);font-size:14px;margin-top:0">Les données sont enregistrées automatiquement dans ce navigateur. Exporte de temps en temps une copie, ou pour passer sur ton téléphone.</p>
+  <div style="display:flex;flex-direction:column;gap:8px">
+    <button id="bExport">Exporter une copie (.json)</button>
+    <button id="bImport">Importer une copie (.json)…</button>
+    <button id="bCsv">Exporter pour Excel (.csv)</button>
+    <button class="danger-ghost" id="bReset">Tout effacer et repartir de zéro</button>
+  </div>
+  <input type="file" id="fileIn" accept=".json,application/json" hidden>
+  <div class="actions"><button class="primary" onclick="this.closest('dialog').close()">Fermer</button></div>
+</dialog>
+
+<script>
+const KEY = 'soutenance-invites-v1';
+const COLORS = ['#4f6fd6','#d1734f','#1f9aa8','#bd8420','#b060a0','#3f9f6a','#6b6258','#2c2a54'];
+const TYPES = {
+  check:  {label:'Case à cocher', short:'☑'},
+  text:   {label:'Texte libre',   short:'Aa'},
+  choice: {label:'Choix unique',  short:'◉'},
+  multi:  {label:'Choix multiples', short:'☰'},
+  date:   {label:'Date',          short:'31'},
+  number: {label:'Nombre',        short:'#'},
+};
+const uid = () => Math.random().toString(36).slice(2, 10);
+
+function defaults() {
+  return {
+    cols: [
+      {id:uid(), name:'Message envoyé', type:'check'},
+      {id:uid(), name:'Envoyé le', type:'date'},
+      {id:uid(), name:'Buffet proposé', type:'check'},
+      {id:uid(), name:'Présence', type:'choice', options:['Présentiel','Distanciel','Absent','Ne sait pas']},
+      {id:uid(), name:'Lien envoyé', type:'check'},
+      {id:uid(), name:'Apporte au buffet', type:'multi', options:['Rien','Salé','Sucré','Boissons','Autre']},
+      {id:uid(), name:'Notes', type:'text'},
+    ],
+    rows: [],
+    sort: '',
+  };
+}
+
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)) || defaults(); } catch { S = defaults(); }
+S.sort ??= '';
+
+let saveTimer;
+function save() {
+  localStorage.setItem(KEY, JSON.stringify(S));
+  const el = document.getElementById('saved');
+  el.textContent = 'Enregistré ✓';
+  clearTimeout(saveTimer); saveTimer = setTimeout(() => el.textContent = '', 1500);
+}
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const colorOf = (col, opt) => COLORS[Math.max(0, (col.options||[]).indexOf(opt)) % COLORS.length];
+
+/* ---------- Rendu ---------- */
+function render() {
+  renderSort();
+  const q = $('#q').value.trim().toLowerCase();
+  let rows = S.rows.filter(r => !q || r.name.toLowerCase().includes(q));
+  rows = sortRows(rows);
+
+  $('#tbl thead').innerHTML = `<tr>
+    <th class="name">Invité</th>
+    ${S.cols.map(c => `<th class="c-${c.type}"><button class="h" data-col="${c.id}" title="Modifier la colonne">${esc(c.name)} <span class="t">${TYPES[c.type].short}</span></button></th>`).join('')}
+    <th><button class="h" id="hAdd" title="Ajouter une colonne">+</button></th>
+  </tr>`;
+
+  $('#tbl tbody').innerHTML = rows.length ? rows.map(r => `<tr data-row="${r.id}">
+    <td class="name"><input class="cell-in" data-f="name" value="${esc(r.name)}" aria-label="Nom"></td>
+    ${S.cols.map(c => `<td class="c-${c.type}" data-col="${c.id}">${cell(c, r.v[c.id])}</td>`).join('')}
+    <td><button class="icon del rowdel" data-del="${r.id}" title="Supprimer cet invité">✕</button></td>
+  </tr>`).join('') : `<tr><td colspan="${S.cols.length + 2}" class="empty">${S.rows.length ? 'Aucun invité ne correspond.' : 'Ajoute ton premier invité ci-dessous.'}</td></tr>`;
+
+  $('#tbl tfoot').innerHTML = S.rows.length ? `<tr><td class="name">${S.rows.length} invité${S.rows.length > 1 ? 's' : ''}</td>
+    ${S.cols.map(c => `<td class="c-${c.type}">${stats(c)}</td>`).join('')}<td></td></tr>` : '';
+
+  renderKpis();
+}
+
+function cell(c, v) {
+  switch (c.type) {
+    case 'check': return `<input type="checkbox" ${v ? 'checked' : ''} aria-label="${esc(c.name)}">`;
+    case 'text': return `<input class="cell-in" value="${esc(v)}" aria-label="${esc(c.name)}">`;
+    case 'number': return `<input class="cell-in num" type="number" style="min-width:80px" value="${esc(v)}" aria-label="${esc(c.name)}">`;
+    case 'date': return `<input class="cell-in num" type="date" value="${esc(v)}" aria-label="${esc(c.name)}">`;
+    case 'choice': {
+      const col = v ? colorOf(c, v) : '';
+      return `<select class="cell-in" aria-label="${esc(c.name)}" style="${v ? `background:${col};color:#fff;border-color:transparent;font-weight:500` : 'color:var(--text-3)'}">
+        <option value="">—</option>${(c.options||[]).map(o => `<option ${o === v ? 'selected' : ''} style="background:#fff;color:var(--ink)">${esc(o)}</option>`).join('')}</select>`;
+    }
+    case 'multi': {
+      const set = new Set(Array.isArray(v) ? v : []);
+      return `<div class="chips">${(c.options||[]).map(o => `<button class="chip ${set.has(o) ? 'on' : ''}" data-opt="${esc(o)}" style="${set.has(o) ? `background:${colorOf(c, o)}` : ''}">${esc(o)}</button>`).join('')}</div>`;
+    }
+  }
+  return '';
+}
+
+function stats(c) {
+  const vals = S.rows.map(r => r.v[c.id]);
+  if (c.type === 'check') return `<span class="stat num"><b>${vals.filter(Boolean).length}</b> / ${vals.length}</span>`;
+  if (c.type === 'number') { const s = vals.reduce((a, x) => a + (parseFloat(x) || 0), 0); return `<span class="stat num">Total <b>${s}</b></span>`; }
+  if (c.type === 'choice' || c.type === 'multi') {
+    return (c.options||[]).map(o => {
+      const n = vals.filter(v => c.type === 'choice' ? v === o : Array.isArray(v) && v.includes(o)).length;
+      return n ? `<span class="stat num"><span style="color:${colorOf(c, o)}">●</span> ${esc(o)} <b>${n}</b></span>` : '';
+    }).join('') || '—';
+  }
+  const n = vals.filter(v => v !== undefined && v !== '' && v !== null).length;
+  return `<span class="stat num"><b>${n}</b> rempli${n > 1 ? 's' : ''}</span>`;
+}
+
+function renderKpis() {
+  const k = [{v: S.rows.length, l: 'invités'}];
+  const pres = S.cols.find(c => c.type === 'choice' && /présence/i.test(c.name)) || S.cols.find(c => c.type === 'choice');
+  if (pres) for (const o of pres.options || []) {
+    const n = S.rows.filter(r => r.v[pres.id] === o).length;
+    if (n || /présentiel|distanciel/i.test(o)) k.push({v: n, l: o.toLowerCase(), c: colorOf(pres, o)});
+  }
+  const msg = S.cols.find(c => c.type === 'check');
+  if (msg && S.rows.length) {
+    const left = S.rows.filter(r => !r.v[msg.id]).length;
+    k.push({v: left, l: `sans « ${msg.name.toLowerCase()} »`});
+  }
+  $('#kpis').innerHTML = k.map(x => `<div class="kpi"><div class="v" ${x.c ? `style="color:${x.c}"` : ''}>${x.v}</div><div class="l">${esc(x.l)}</div></div>`).join('');
+}
+
+function renderSort() {
+  const opts = [['', 'Ordre d\'ajout'], ['name', 'Nom (A → Z)'], ...S.cols.map(c => [c.id, c.name])];
+  if (!opts.some(o => o[0] === S.sort)) S.sort = '';
+  $('#sort').innerHTML = opts.map(([v, l]) => `<option value="${v}" ${v === S.sort ? 'selected' : ''}>Trier : ${esc(l)}</option>`).join('');
+}
+
+function sortRows(rows) {
+  if (!S.sort) return rows;
+  const coll = new Intl.Collator('fr', {sensitivity: 'base', numeric: true});
+  if (S.sort === 'name') return [...rows].sort((a, b) => coll.compare(a.name, b.name));
+  const c = S.cols.find(c => c.id === S.sort); if (!c) return rows;
+  const key = r => {
+    const v = r.v[c.id];
+    if (c.type === 'check') return v ? 0 : 1;
+    if (c.type === 'choice') { const i = (c.options||[]).indexOf(v); return i < 0 ? 999 : i; }
+    if (c.type === 'multi') return Array.isArray(v) && v.length ? (c.options||[]).indexOf(v[0]) : 999;
+    if (c.type === 'number') return v === '' || v == null ? Infinity : parseFloat(v);
+    return v ? String(v) : '￿';
+  };
+  return [...rows].sort((a, b) => {
+    const x = key(a), y = key(b);
+    const d = typeof x === 'number' && typeof y === 'number' ? x - y : coll.compare(String(x), String(y));
+    return d || coll.compare(a.name, b.name);
+  });
+}
+
+/* ---------- Saisie dans le tableau ---------- */
+const rowOf = el => S.rows.find(r => r.id === el.closest('tr')?.dataset.row);
+const colOf = el => S.cols.find(c => c.id === el.closest('td')?.dataset.col);
+
+$('#tbl').addEventListener('input', e => {
+  const r = rowOf(e.target); if (!r) return;
+  if (e.target.dataset.f === 'name') { r.name = e.target.value; save(); return; }
+  const c = colOf(e.target); if (!c) return;
+  if (c.type === 'text' || c.type === 'number') { r.v[c.id] = e.target.value; save(); refreshFoot(); }
+});
+$('#tbl').addEventListener('change', e => {
+  const r = rowOf(e.target), c = colOf(e.target); if (!r || !c) return;
+  if (c.type === 'check') r.v[c.id] = e.target.checked;
+  else if (c.type === 'date' || c.type === 'choice') r.v[c.id] = e.target.value;
+  else return;
+  // Cocher « Message envoyé » remplit la date du jour si une colonne date suit et est vide
+  if (c.type === 'check' && e.target.checked) {
+    const next = S.cols[S.cols.indexOf(c) + 1];
+    if (next?.type === 'date' && !r.v[next.id]) r.v[next.id] = new Date().toLocaleDateString('sv');
+  }
+  save(); render();
+});
+$('#tbl').addEventListener('click', e => {
+  const chip = e.target.closest('.chip');
+  if (chip) {
+    const r = rowOf(chip), c = colOf(chip), o = chip.dataset.opt;
+    const cur = new Set(Array.isArray(r.v[c.id]) ? r.v[c.id] : []);
+    cur.has(o) ? cur.delete(o) : cur.add(o);
+    // « Rien » exclut les autres choix (et inversement)
+    if (/^rien$/i.test(o) && cur.has(o)) [...cur].forEach(x => x !== o && cur.delete(x));
+    else if (cur.has(o)) [...cur].forEach(x => /^rien$/i.test(x) && cur.delete(x));
+    r.v[c.id] = (c.options||[]).filter(x => cur.has(x));
+    save(); render(); return;
+  }
+  const h = e.target.closest('button.h');
+  if (h) { h.id === 'hAdd' ? openCol(null) : openCol(h.dataset.col); return; }
+  const del = e.target.closest('[data-del]');
+  if (del) {
+    const i = S.rows.findIndex(r => r.id === del.dataset.del);
+    const [gone] = S.rows.splice(i, 1); save(); render();
+    toast(`« ${gone.name || 'Sans nom'} » supprimé`, () => { S.rows.splice(i, 0, gone); save(); render(); });
+  }
+});
+$('#tbl').addEventListener('focusout', e => { if (e.target.dataset.f === 'name' || colOf(e.target)?.type === 'text') renderKpis(); });
+
+function refreshFoot() {
+  $('#tbl tfoot').innerHTML = S.rows.length ? `<tr><td class="name">${S.rows.length} invité${S.rows.length > 1 ? 's' : ''}</td>
+    ${S.cols.map(c => `<td class="c-${c.type}">${stats(c)}</td>`).join('')}<td></td></tr>` : '';
+}
+
+/* ---------- Ajout d'invités ---------- */
+function addNames(names) {
+  const added = names.map(n => n.trim()).filter(Boolean).map(name => ({id: uid(), name, v: {}}));
+  S.rows.push(...added); save(); render();
+  return added.length;
+}
+$('#bAdd').onclick = () => { if (addNames([$('#newName').value])) { $('#newName').value = ''; $('#newName').focus(); } };
+$('#newName').addEventListener('keydown', e => { if (e.key === 'Enter') $('#bAdd').click(); });
+$('#bBulk').onclick = () => { $('#bulkTxt').value = ''; $('#dBulk').showModal(); };
+$('#fBulk').addEventListener('submit', () => { const n = addNames($('#bulkTxt').value.split(/\r?\n/)); if (n) toast(`${n} invité${n > 1 ? 's' : ''} ajouté${n > 1 ? 's' : ''}`); });
+
+$('#q').addEventListener('input', render);
+$('#sort').addEventListener('change', e => { S.sort = e.target.value; save(); render(); });
+
+/* ---------- Édition des colonnes ---------- */
+let editing = null; // id ou null (nouvelle)
+let draftOpts = [];
+
+$('#cTypes').innerHTML = Object.entries(TYPES).map(([k, t]) =>
+  `<label><input type="radio" name="ctype" value="${k}"> ${t.short} ${t.label}</label>`).join('');
+
+function openCol(id) {
+  editing = id;
+  const c = id ? S.cols.find(c => c.id === id) : {name: '', type: 'check', options: []};
+  $('#dColTitle').textContent = id ? 'Modifier la colonne' : 'Nouvelle colonne';
+  $('#cName').value = c.name;
+  document.querySelector(`input[name=ctype][value=${c.type}]`).checked = true;
+  draftOpts = (c.options || []).map(o => ({old: o, now: o}));
+  $('#cDel').hidden = $('#cLeft').hidden = $('#cRight').hidden = !id;
+  $('#cOk').textContent = id ? 'Enregistrer' : 'Créer';
+  updColForm();
+  $('#dCol').showModal();
+  $('#cName').focus();
+}
+function curType() { return document.querySelector('input[name=ctype]:checked').value; }
+function updColForm() {
+  const t = curType(), hasOpts = t === 'choice' || t === 'multi';
+  $('#cOptsWrap').hidden = !hasOpts;
+  if (hasOpts && !draftOpts.length) draftOpts = [{old: null, now: ''}];
+  $('#cOpts').innerHTML = draftOpts.map((o, i) => `<div class="opt">
+      <span class="sw" style="background:${COLORS[i % COLORS.length]}"></span>
+      <input class="input" data-i="${i}" value="${esc(o.now)}" placeholder="Choix ${i + 1}">
+      <button type="button" class="icon" data-mv="${i}" data-d="-1" title="Monter" ${i ? '' : 'disabled'}>↑</button>
+      <button type="button" class="icon del" data-rm="${i}" title="Retirer">✕</button></div>`).join('');
+  // Avertissement si le changement de type perd des données
+  const c = editing && S.cols.find(c => c.id === editing);
+  let w = '';
+  if (c && c.type !== t) {
+    const filled = S.rows.filter(r => { const v = r.v[c.id]; return Array.isArray(v) ? v.length : v; }).length;
+    if (filled) w = `Changer le type convertit les ${filled} valeur(s) déjà saisie(s) ; ce qui ne peut pas être converti sera perdu.`;
+  }
+  $('#cWarn').innerHTML = w ? `<div class="warn">${w}</div>` : '';
+}
+$('#cTypes').addEventListener('change', updColForm);
+$('#cOpts').addEventListener('input', e => { if (e.target.dataset.i) draftOpts[e.target.dataset.i].now = e.target.value; });
+$('#cOpts').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.rm) draftOpts.splice(+b.dataset.rm, 1);
+  if (b.dataset.mv) { const i = +b.dataset.mv; [draftOpts[i - 1], draftOpts[i]] = [draftOpts[i], draftOpts[i - 1]]; }
+  updColForm();
+});
+$('#cAddOpt').onclick = () => { draftOpts.push({old: null, now: ''}); updColForm(); $('#cOpts').lastElementChild.querySelector('input').focus(); };
+$('#cCancel').onclick = () => $('#dCol').close();
+$('#cOpts').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#cAddOpt').click(); } });
+
+$('#fCol').addEventListener('submit', e => {
+  const name = $('#cName').value.trim(); if (!name) { e.preventDefault(); return; }
+  const t = curType();
+  const kept = draftOpts.filter(o => o.now.trim());
+  const options = [...new Set(kept.map(o => o.now.trim()))];
+  if (!editing) {
+    S.cols.push({id: uid(), name, type: t, ...(options.length ? {options} : {})});
+  } else {
+    const c = S.cols.find(c => c.id === editing);
+    // renommage des choix : on reporte sur les valeurs existantes
+    const ren = new Map(kept.filter(o => o.old != null).map(o => [o.old, o.now.trim()]));
+    const mapOpt = v => (c.options || []).includes(v) ? (ren.get(v) ?? null) : v;
+    for (const r of S.rows) {
+      let v = r.v[c.id];
+      if (c.type === 'choice') v = v ? mapOpt(v) : v;
+      if (c.type === 'multi' && Array.isArray(v)) v = v.map(mapOpt).filter(Boolean);
+      r.v[c.id] = convert(v, c.type, t, options);
+    }
+    Object.assign(c, {name, type: t});
+    if (t === 'choice' || t === 'multi') c.options = options; else delete c.options;
+  }
+  save(); render();
+});
+
+function convert(v, from, to, options) {
+  if (v === undefined || v === null) return v;
+  if (from === to) {
+    if (to === 'choice') return options.includes(v) ? v : '';
+    if (to === 'multi') return (v || []).filter(x => options.includes(x));
+    return v;
+  }
+  const asText = Array.isArray(v) ? v.join(', ') : v === true ? 'Oui' : v === false ? '' : String(v);
+  switch (to) {
+    case 'check': return Array.isArray(v) ? v.length > 0 : !!v && !/^(non|no|0|false)$/i.test(asText);
+    case 'text': return asText;
+    case 'number': { const n = parseFloat(asText.replace(',', '.')); return isNaN(n) ? '' : String(n); }
+    case 'date': return /^\d{4}-\d{2}-\d{2}$/.test(asText) ? asText : '';
+    case 'choice': { const parts = asText.split(/,\s*/); return options.find(o => parts.some(p => p.toLowerCase() === o.toLowerCase())) || ''; }
+    case 'multi': { const parts = asText.split(/,\s*/).map(p => p.toLowerCase()); return options.filter(o => parts.includes(o.toLowerCase())); }
+  }
+}
+
+$('#cDel').onclick = () => {
+  const i = S.cols.findIndex(c => c.id === editing); const c = S.cols[i];
+  if (!confirm(`Supprimer la colonne « ${c.name} » et tout ce qu'elle contient ?`)) return;
+  S.cols.splice(i, 1);
+  const backup = S.rows.map(r => [r, r.v[c.id]]);
+  S.rows.forEach(r => delete r.v[c.id]);
+  $('#dCol').close(); save(); render();
+  toast(`Colonne « ${c.name} » supprimée`, () => { S.cols.splice(i, 0, c); backup.forEach(([r, v]) => { if (v !== undefined) r.v[c.id] = v; }); save(); render(); });
+};
+function moveCol(d) {
+  const i = S.cols.findIndex(c => c.id === editing), j = i + d;
+  if (j < 0 || j >= S.cols.length) return;
+  [S.cols[i], S.cols[j]] = [S.cols[j], S.cols[i]]; save(); render();
+}
+$('#cLeft').onclick = () => moveCol(-1);
+$('#cRight').onclick = () => moveCol(1);
+$('#bAddCol').onclick = () => openCol(null);
+
+/* ---------- Sauvegarde / import / export ---------- */
+$('#bMore').onclick = () => $('#dMore').showModal();
+function download(name, text, type) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+const stamp = () => new Date().toLocaleDateString('sv');
+$('#bExport').onclick = () => download(`invites-soutenance-${stamp()}.json`, JSON.stringify(S, null, 2), 'application/json');
+$('#bImport').onclick = () => $('#fileIn').click();
+$('#fileIn').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (!Array.isArray(d.cols) || !Array.isArray(d.rows)) throw 0;
+    if (!confirm(`Remplacer le tableau actuel par celui du fichier (${d.rows.length} invités) ?`)) return;
+    S = d; S.sort ??= ''; save(); render(); $('#dMore').close(); toast('Copie importée');
+  } catch { alert("Ce fichier n'est pas une copie valide."); }
+  e.target.value = '';
+};
+$('#bCsv').onclick = () => {
+  const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const fmt = (c, v) => c.type === 'check' ? (v ? 'Oui' : 'Non') : Array.isArray(v) ? v.join(', ') : v;
+  const lines = [['Invité', ...S.cols.map(c => c.name)].map(q).join(';'),
+    ...S.rows.map(r => [r.name, ...S.cols.map(c => fmt(c, r.v[c.id]))].map(q).join(';'))];
+  download(`invites-soutenance-${stamp()}.csv`, '﻿' + lines.join('\r\n'), 'text/csv');
+};
+$('#bReset').onclick = () => {
+  if (!confirm('Tout effacer (invités et colonnes) ? Pense à exporter une copie avant.')) return;
+  S = defaults(); save(); render(); $('#dMore').close();
+};
+
+/* ---------- Toast avec annulation ---------- */
+let toastEl, toastT;
+function toast(msg, undo) {
+  toastEl?.remove(); clearTimeout(toastT);
+  toastEl = document.createElement('div'); toastEl.className = 'toast';
+  toastEl.innerHTML = `<span>${esc(msg)}</span>`;
+  if (undo) { const b = document.createElement('button'); b.textContent = 'Annuler'; b.onclick = () => { undo(); toastEl.remove(); }; toastEl.append(b); }
+  document.body.append(toastEl);
+  toastT = setTimeout(() => toastEl?.remove(), 6000);
+}
+
+render();
+</script>
+</body>
+</html>

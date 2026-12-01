@@ -48,7 +48,9 @@ const PAGES = [
   {titre:"L’art d’assortir", tag:"Atelier · Vêtements", url:"https://alan-julien.github.io/art-d-assortir/",
    desc:"Apprendre à assortir ses vêtements avec sa palette de saisons : neutres et capsule, roue des harmonies, 60/30/10, matières et motifs, règles et mythes, cabine d’essayage jugée, jeu et lookbook par occasion."},
   {titre:"Chemins de table", tag:"Atelier · Couture", url:"https://alan-julien.github.io/chemins-de-table/",
-   desc:"Plan de découpe d’un tissu en chemins de table : tables carrées combinées ou rectangulaires, marges, tombé, coupon. Calcule les coupes et les range pour perdre le moins de tissu."}
+   desc:"Plan de découpe d’un tissu en chemins de table : tables carrées combinées ou rectangulaires, marges, tombé, coupon. Calcule les coupes et les range pour perdre le moins de tissu."},
+  {titre:"Soutenance — suivi des invités", tag:"Outil · Organisation", url:"https://alan-julien.github.io/soutenance/",
+   desc:"Tableau à remplir pour suivre les invités : message envoyé, buffet proposé, présence, lien, ce qu’ils apportent. Colonnes modifiables, données gardées dans le navigateur."}
 ];
 document.getElementById('liste').innerHTML = PAGES.map(p => `
   <a class="card" href="${p.url}">
