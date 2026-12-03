@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Soutenance — chrono</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2c2a54">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,500;0,600;1,500;1,600&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f7f5ee; --indigo:#2c2a54; --indigo-hover:#211f42; --chataigne:#8a5137;
+  --ink:#2c2723; --text-2:#6b6258; --text-3:#9a9084; --border:#e2dccf; --fill:#efece2; --surface:#fbfaf5;
+  --on-indigo:#eef0f7; --on-indigo-muted:#a9abc4; --on-indigo-warm:#c6b8a9;
+  --warn:#b17a2b; --err:#a13a31; --err-tx:#7f2f28; --ok:#3b6b3f;
+  --elev-1:0 6px 20px rgba(44,39,35,.09);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:400 16px/1.5 'Sora',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+button{font:600 14px 'Sora',sans-serif;border-radius:4px;border:1px solid var(--indigo);padding:10px 16px;cursor:pointer;background:transparent;color:var(--indigo)}
+button.primary{background:var(--indigo);color:var(--on-indigo)}
+button.primary:hover{background:var(--indigo-hover)}
+button.icon{border:none;padding:6px 10px;color:var(--text-3);font-size:18px}
+button.icon:hover{color:var(--err)}
+
+/* ---------- Préparation ---------- */
+#prep{max-width:640px;margin:0 auto;padding:36px 18px 120px}
+.kicker{font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--chataigne)}
+h1{font:600 44px/1.08 'Cormorant',Georgia,serif;margin:6px 0 8px;color:var(--indigo)}
+h1 em{font-style:italic}
+.lede{color:var(--text-2);margin:0 0 24px}
+table{width:100%;border-collapse:collapse;background:var(--surface);box-shadow:var(--elev-1);border-radius:6px;overflow:hidden}
+th{font-size:12px;font-weight:600;color:var(--text-2);text-align:left;background:var(--fill);padding:10px 12px}
+td{padding:6px 12px;border-top:1px solid var(--border)}
+td.start{color:var(--text-3);font-size:13px}
+input[type=number]{font:600 18px 'Sora',sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--paper);border:1px solid var(--border);border-radius:4px;padding:6px 8px;width:64px;text-align:center}
+input[type=number]:focus{outline:2px solid var(--indigo);outline-offset:-1px}
+.dur{display:flex;align-items:center;gap:4px;color:var(--text-3);font-size:13px}
+.dur input{width:56px}
+.tot{display:flex;justify-content:space-between;align-items:center;margin:14px 2px 26px;color:var(--text-2)}
+.tot b{font-size:22px;color:var(--indigo)}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+.go{position:fixed;left:0;right:0;bottom:0;padding:14px 18px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--paper) 30%);display:flex;justify-content:center}
+.go button{font-size:18px;padding:16px 36px;width:100%;max-width:604px}
+details{margin-top:28px;color:var(--text-2);font-size:14px}
+summary{cursor:pointer;font-weight:600;color:var(--indigo)}
+textarea{width:100%;min-height:140px;font:500 15px 'Sora',sans-serif;border:1px solid var(--border);border-radius:4px;padding:10px;background:var(--surface);margin:10px 0}
+.err{color:var(--err-tx);font-size:13px}
+
+/* ---------- Présentation ---------- */
+#show{position:fixed;inset:0;background:var(--indigo);color:var(--on-indigo);display:none;flex-direction:column;
+  padding:calc(12px + env(safe-area-inset-top)) 20px calc(12px + env(safe-area-inset-bottom));user-select:none;transition:background .25s}
+#show.on{display:flex}
+#show.flash{background:#4a4785}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--on-indigo-muted);gap:10px}
+.top button{border-color:var(--on-indigo-muted);color:var(--on-indigo);padding:8px 14px;font-size:13px}
+.lock{display:flex;align-items:center;gap:6px}
+.lock i{width:8px;height:8px;border-radius:50%;background:var(--on-indigo-muted);display:inline-block}
+.lock.ok i{background:#7fbf83}
+.lock.ko{color:#e6b0a8}.lock.ko i{background:#e6b0a8}
+
+.stage{flex:1;display:grid;grid-template-columns:1fr;grid-template-rows:auto auto;align-content:center;justify-items:center;gap:2vh;min-height:0}
+@media (orientation:landscape){.stage{grid-template-columns:1fr 1fr;grid-template-rows:1fr;align-items:center}}
+.block{text-align:center}
+.lbl{font-size:13px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--on-indigo-muted)}
+#slide{font:700 min(40vh,62vw)/0.95 'Sora',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+@media (orientation:landscape){#slide{font-size:min(58vh,30vw)}}
+#clock{font:600 min(14vh,22vw)/1 'Sora',sans-serif;font-variant-numeric:tabular-nums}
+@media (orientation:landscape){#clock{font-size:min(24vh,12vw)}}
+#clock.paused{opacity:.45}
+.sub{font-size:clamp(15px,2.6vh,22px);color:var(--on-indigo-muted);margin-top:1.2vh}
+.sub b{color:var(--on-indigo);font-weight:600}
+.bar{height:10px;border-radius:5px;background:rgba(238,240,247,.14);overflow:hidden;width:min(80vw,560px);margin:2vh auto 0}
+.bar i{display:block;height:100%;background:var(--on-indigo);width:0}
+#next.soon{color:#f0c98a}#next.soon b{color:#f0c98a}
+.bar.soon i{background:#e0a755}
+.over #clock{color:#f0a89f}
+.over .bar i{background:#e07d70}
+
+.bottom{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.bottom button{border-color:var(--on-indigo-muted);color:var(--on-indigo);font-size:16px;padding:14px 26px;min-width:150px}
+.bottom button.primary{background:var(--on-indigo);color:var(--indigo);border-color:var(--on-indigo)}
+</style>
+</head>
+<body>
+
+<section id="prep">
+  <div class="kicker">Soutenance de thèse</div>
+  <h1>Le <em>chrono</em> des slides</h1>
+  <p class="lede">Entre chaque slide et le temps à y passer. Pendant la soutenance, l'écran affiche le chrono et la slide où tu devrais être, et reste allumé.</p>
+
+  <table>
+    <thead><tr><th>Slide</th><th>Durée</th><th>Début</th><th></th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <div class="tot"><span>Total prévu</span><b class="num" id="total">0:00</b></div>
+  <div class="actions">
+    <button id="add">+ Ajouter une slide</button>
+    <button id="clear">Tout effacer</button>
+  </div>
+
+  <details>
+    <summary>Coller une liste d'un coup</summary>
+    <p>Une slide par ligne : numéro puis durée (<code>m:ss</code>, ou en minutes). Exemple :<br><code>1 0:30</code><br><code>2 1:15</code><br><code>3 2</code></p>
+    <textarea id="bulk" placeholder="1 0:30&#10;2 1:15&#10;3 2"></textarea>
+    <button id="import">Remplacer le tableau</button> <span class="err" id="bulkErr"></span>
+  </details>
+</section>
+<div class="go" id="goBar"><button class="primary" id="go">Passer en mode soutenance</button></div>
+
+<section id="show">
+  <div class="top">
+    <button id="back">← Préparer</button>
+    <span class="lock" id="lock"><i></i><span>Écran</span></span>
+    <span class="num" id="endInfo"></span>
+  </div>
+  <div class="stage" id="stage">
+    <div class="block">
+      <div class="lbl">Slide</div>
+      <div id="slide" class="num">–</div>
+    </div>
+    <div class="block">
+      <div class="lbl">Temps écoulé</div>
+      <div id="clock" class="num">0:00</div>
+      <div class="bar" id="bar"><i></i></div>
+      <div class="sub num" id="next"></div>
+    </div>
+  </div>
+  <div class="bottom">
+    <button class="primary" id="startBtn">Démarrer</button>
+    <button id="resetBtn">Remettre à zéro</button>
+  </div>
+</section>
+
+<script>
+const KEY = 'soutenance-chrono-v1';
+const $ = id => document.getElementById(id);
+
+// ---------- État ----------
+let st = load();
+function load(){
+  try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && Array.isArray(s.slides)) return s; }catch(e){}
+  return {slides:[{n:1,d:60}], startedAt:null, pausedAcc:0, pausedAt:null, mode:'prep'};
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify(st)); }
+
+const fmt = s => { s = Math.max(0, Math.floor(s)); const h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = s%60;
+  return (h ? h+':'+String(m).padStart(2,'0') : m) + ':' + String(x).padStart(2,'0'); };
+const total = () => st.slides.reduce((a,s)=>a+(s.d||0),0);
+
+// ---------- Préparation ----------
+function renderRows(){
+  let t = 0;
+  $('rows').innerHTML = st.slides.map((s,i)=>{
+    const row = `<tr>
+      <td><input type="number" inputmode="numeric" min="0" data-i="${i}" data-k="n" value="${s.n}"></td>
+      <td><span class="dur"><input type="number" inputmode="numeric" min="0" data-i="${i}" data-k="m" value="${Math.floor(s.d/60)}"> min
+        <input type="number" inputmode="numeric" min="0" max="59" data-i="${i}" data-k="s" value="${s.d%60}"> s</span></td>
+      <td class="start num">${fmt(t)}</td>
+      <td><button class="icon" data-del="${i}" title="Supprimer" aria-label="Supprimer">×</button></td></tr>`;
+    t += s.d; return row;
+  }).join('');
+  $('total').textContent = fmt(total());
+}
+function updateStarts(){
+  let t = 0;
+  document.querySelectorAll('#rows tr').forEach((tr,i)=>{ tr.querySelector('.start').textContent = fmt(t); t += st.slides[i].d; });
+  $('total').textContent = fmt(total());
+}
+$('rows').addEventListener('input', e=>{
+  const el = e.target; if(!el.dataset.k) return;
+  const s = st.slides[+el.dataset.i], v = Math.max(0, parseInt(el.value)||0);
+  if(el.dataset.k==='n') s.n = v;
+  if(el.dataset.k==='m') s.d = v*60 + s.d%60;
+  if(el.dataset.k==='s') s.d = Math.floor(s.d/60)*60 + Math.min(59,v);
+  save(); updateStarts();
+});
+$('rows').addEventListener('keydown', e=>{
+  if(e.key==='Enter' && +e.target.dataset.i === st.slides.length-1 && e.target.dataset.k==='s'){ e.preventDefault(); $('add').click(); }
+});
+$('rows').addEventListener('click', e=>{
+  const i = e.target.dataset.del; if(i===undefined) return;
+  st.slides.splice(+i,1); save(); renderRows();
+});
+$('add').onclick = ()=>{
+  const last = st.slides[st.slides.length-1];
+  st.slides.push({n: last ? last.n+1 : 1, d: last ? last.d : 60});
+  save(); renderRows();
+  const ins = document.querySelectorAll('#rows tr:last-child input'); ins[1].focus(); ins[1].select();
+};
+$('clear').onclick = ()=>{
+  if(!confirm('Effacer toutes les slides ?')) return;
+  st.slides = [{n:1,d:60}]; save(); renderRows();
+};
+function parseDur(x){
+  if(x.includes(':')){ const [m,s] = x.split(':'); return (parseInt(m)||0)*60 + (parseInt(s)||0); }
+  const v = parseFloat(x.replace(',','.')); return isNaN(v) ? null : Math.round(v*60);
+}
+$('import').onclick = ()=>{
+  const out = [], bad = [];
+  $('bulk').value.split('\n').map(l=>l.trim()).filter(Boolean).forEach((l,k)=>{
+    const p = l.split(/[\s;\t]+/); const n = parseInt(p[0]), d = p[1]!==undefined ? parseDur(p[1]) : null;
+    if(isNaN(n) || d===null) bad.push(k+1); else out.push({n,d});
+  });
+  if(bad.length){ $('bulkErr').textContent = 'Ligne(s) illisible(s) : '+bad.join(', '); return; }
+  if(!out.length) return;
+  st.slides = out; save(); renderRows(); $('bulkErr').textContent = '';
+};
+
+// ---------- Chrono ----------
+function elapsed(){
+  if(!st.startedAt) return 0;
+  const now = st.pausedAt || Date.now();
+  return (now - st.startedAt - st.pausedAcc)/1000;
+}
+function locate(t){
+  let acc = 0;
+  for(let i=0;i<st.slides.length;i++){
+    const d = st.slides[i].d;
+    if(t < acc + d) return {i, left: acc + d - t, d, end: acc + d};
+    acc += d;
+  }
+  return {i: st.slides.length-1, over: t - acc, left:0, d: st.slides[st.slides.length-1]?.d || 0};
+}
+
+let lastIdx = -1, timer = null;
+function tick(){
+  const t = elapsed(), T = total(), running = st.startedAt && !st.pausedAt;
+  const L = locate(t), s = st.slides[L.i];
+  $('slide').textContent = s ? s.n : '–';
+  $('clock').textContent = fmt(t);
+  $('clock').classList.toggle('paused', !!st.pausedAt);
+  $('stage').classList.toggle('over', L.over > 0);
+  const nx = st.slides[L.i+1];
+  const bar = $('bar').querySelector('i');
+  if(L.over > 0){
+    bar.style.width = '100%';
+    $('next').innerHTML = `Temps prévu dépassé de <b>${fmt(L.over)}</b>`;
+  }else{
+    bar.style.width = (L.d ? (1 - L.left/L.d)*100 : 0) + '%';
+    $('next').innerHTML = nx
+      ? `Slide <b>${nx.n}</b> dans <b>${fmt(Math.ceil(L.left))}</b>`
+      : `Fin dans <b>${fmt(Math.ceil(L.left))}</b>`;
+  }
+  const soon = running && L.left > 0 && L.left <= 10;
+  $('next').classList.toggle('soon', soon); $('bar').classList.toggle('soon', soon);
+  $('endInfo').textContent = `Prévu ${fmt(T)} · reste ${fmt(Math.max(0,T-t))}`;
+  if(running && lastIdx !== -1 && L.i !== lastIdx){
+    $('show').classList.add('flash'); setTimeout(()=>$('show').classList.remove('flash'), 600);
+    if(navigator.vibrate) navigator.vibrate(200);
+  }
+  lastIdx = L.i;
+  $('startBtn').textContent = !st.startedAt ? 'Démarrer' : st.pausedAt ? 'Reprendre' : 'Pause';
+}
+
+$('startBtn').onclick = ()=>{
+  if(!st.startedAt){ st.startedAt = Date.now(); st.pausedAcc = 0; st.pausedAt = null; }
+  else if(st.pausedAt){ st.pausedAcc += Date.now() - st.pausedAt; st.pausedAt = null; }
+  else st.pausedAt = Date.now();
+  save(); tick(); keepAwake();
+};
+$('resetBtn').onclick = ()=>{
+  if(st.startedAt && !confirm('Remettre le chrono à zéro ?')) return;
+  st.startedAt = null; st.pausedAcc = 0; st.pausedAt = null; lastIdx = -1; save(); tick();
+};
+
+// ---------- Écran allumé ----------
+let wakeLock = null;
+async function keepAwake(){
+  if(st.mode !== 'show') return;
+  if(!('wakeLock' in navigator)){ setLock('ko','Écran : non garanti (désactive la mise en veille)'); return; }
+  try{
+    if(wakeLock && !wakeLock.released) return;
+    wakeLock = await navigator.wakeLock.request('screen');
+    setLock('ok','Écran maintenu allumé');
+    wakeLock.addEventListener('release', ()=>{ if(st.mode==='show') setLock('ko','Écran : verrou perdu, touche l’écran'); });
+  }catch(e){ setLock('ko','Écran : touche l’écran pour le garder allumé'); }
+}
+function setLock(cls, txt){ $('lock').className = 'lock ' + cls; $('lock').querySelector('span').textContent = txt; }
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') keepAwake(); });
+document.addEventListener('pointerdown', keepAwake);
+
+// ---------- Modes ----------
+function setMode(m){
+  st.mode = m; save();
+  $('prep').style.display = m==='prep' ? '' : 'none';
+  $('goBar').style.display = m==='prep' ? '' : 'none';
+  $('show').classList.toggle('on', m==='show');
+  clearInterval(timer);
+  if(m==='show'){ lastIdx = -1; tick(); timer = setInterval(tick, 200); keepAwake(); }
+  else { if(wakeLock){ wakeLock.release(); wakeLock = null; } renderRows(); }
+}
+$('go').onclick = ()=>{
+  st.slides = st.slides.filter(s=>s.d>0);
+  if(!st.slides.length){ alert('Ajoute au moins une slide avec une durée.'); st.slides=[{n:1,d:60}]; renderRows(); return; }
+  setMode('show');
+  const el = document.documentElement;
+  if(el.requestFullscreen) el.requestFullscreen().catch(()=>{});
+};
+$('back').onclick = ()=>{
+  if(st.startedAt && !st.pausedAt && !confirm('Le chrono continue de tourner. Revenir à la préparation ?')) return;
+  if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+  setMode('prep');
+};
+
+setMode(st.mode === 'show' ? 'show' : 'prep');
+</script>
+</body>
+</html>

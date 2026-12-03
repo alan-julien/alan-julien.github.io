@@ -50,7 +50,9 @@ const PAGES = [
   {titre:"Chemins de table", tag:"Atelier · Couture", url:"https://alan-julien.github.io/chemins-de-table/",
    desc:"Plan de découpe d’un tissu en chemins de table : tables carrées combinées ou rectangulaires, marges, tombé, coupon. Calcule les coupes et les range pour perdre le moins de tissu."},
   {titre:"Soutenance — suivi des invités", tag:"Outil · Organisation", url:"https://alan-julien.github.io/soutenance/",
-   desc:"Tableau à remplir pour suivre les invités : message envoyé, buffet proposé, présence, lien, ce qu’ils apportent. Colonnes modifiables, données gardées dans le navigateur."}
+   desc:"Tableau à remplir pour suivre les invités : message envoyé, buffet proposé, présence, lien, ce qu’ils apportent. Colonnes modifiables, données gardées dans le navigateur."},
+  {titre:"Soutenance — chrono des slides", tag:"Outil · Soutenance", url:"https://alan-julien.github.io/soutenance-chrono/",
+   desc:"Chrono plein écran pour la soutenance : on saisit chaque slide et sa durée, l’écran affiche en grand le temps écoulé et la slide où on devrait être, et reste allumé."}
 ];
 document.getElementById('liste').innerHTML = PAGES.map(p => `
   <a class="card" href="${p.url}">

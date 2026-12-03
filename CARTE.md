@@ -10,6 +10,7 @@
 | `art-d-assortir/` | L'art d'assortir (atelier : assortir ses vêtements avec sa palette) | https://alan-julien.github.io/art-d-assortir/ |
 | `chemins-de-table/` | Chemins de table (plan de découpe d'un tissu) | https://alan-julien.github.io/chemins-de-table/ |
 | `soutenance/` | Soutenance — suivi des invités (tableau à colonnes modifiables) | https://alan-julien.github.io/soutenance/ |
+| `soutenance-chrono/` | Soutenance — chrono des slides (temps écoulé + slide attendue, écran allumé) | https://alan-julien.github.io/soutenance-chrono/ |
 
 - Dépôt GitHub : `alan-julien/alan-julien.github.io` (public), Pages sur `main`, racine.
 - `_config.yml` : réglage Jekyll de GitHub Pages, sert seulement à ne pas publier les `.md`.
