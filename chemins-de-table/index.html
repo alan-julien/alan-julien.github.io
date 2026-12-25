@@ -69,7 +69,18 @@ button.x:hover{color:var(--err)}
 .muted{color:var(--text-3)}
 section{margin-bottom:40px}
 footer{font-size:12px;color:var(--text-3);margin-top:40px}
-@media(max-width:640px){h1{font-size:34px}td,th{padding:8px 6px}td input[type=number]{width:62px}}
+@media(max-width:640px){h1{font-size:34px}td,th{padding:8px 6px}}
+@media(max-width:700px){
+  /* Saisie des chemins : une ligne de tableau devient un petit bloc (table et ×, puis quantité, tombé, chemin fini) */
+  .lignes,.lignes tbody{display:block}.lignes thead{display:none}
+  .lignes tr{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:8px 12px;padding:14px 0;border-bottom:1px solid var(--border)}
+  .lignes td{border:none;padding:0;text-align:left}
+  .lignes td:first-child{grid-column:1/-1;display:flex;align-items:center;padding-right:36px}
+  .lignes td:first-child select{min-width:0;flex:1}
+  .lignes td:last-child:not(.muted){position:absolute;top:17px;right:0}
+  .lignes td.muted{display:block;padding:0}
+  .lignes td[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--text-3);margin-bottom:4px}
+  .lignes td input[type=number]{width:100%}}
 @media print{body{background:#fff}.card,.kpi{box-shadow:none;border:1px solid var(--border)}button,.row-actions,#params{display:none}}
 </style>
 </head>
@@ -105,7 +116,7 @@ footer{font-size:12px;color:var(--text-3);margin-top:40px}
 
   <div class="card" style="margin-bottom:40px">
     <h3>4 · Les chemins à faire</h3>
-    <table>
+    <table class="lignes">
       <thead><tr><th>Table</th><th class="r">Quantité</th><th class="r">Tombé (cm)</th><th class="r">Chemin fini</th><th></th></tr></thead>
       <tbody id="rows"></tbody>
     </table>
@@ -174,9 +185,9 @@ function tableLen(t){
 function renderRows(){
   $('rows').innerHTML=S.rows.map((r,i)=>`<tr>
     <td><span class="sw" style="background:var(${TYPES[r.t].c})"></span><select data-i="${i}" data-k="t">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}" ${k===r.t?'selected':''}>${v.nom}</option>`).join('')}</select></td>
-    <td class="r"><input type="number" min="0" step="1" data-i="${i}" data-k="q" value="${r.q}"></td>
-    <td class="r"><input type="number" min="0" step="0.5" data-i="${i}" data-k="d" value="${r.d}" placeholder="${fmt(S.drop)}"></td>
-    <td class="r num" id="fin${i}"></td>
+    <td class="r" data-l="Quantité"><input type="number" min="0" step="1" data-i="${i}" data-k="q" value="${r.q}"></td>
+    <td class="r" data-l="Tombé (cm)"><input type="number" min="0" step="0.5" data-i="${i}" data-k="d" value="${r.d}" placeholder="${fmt(S.drop)}"></td>
+    <td class="r num" data-l="Chemin fini" id="fin${i}"></td>
     <td class="r"><button class="x" data-del="${i}" title="Supprimer cette ligne" aria-label="Supprimer cette ligne">×</button></td></tr>`).join('')
     || '<tr><td colspan="5" class="muted">Aucune ligne. Ajoute une table.</td></tr>';
 }

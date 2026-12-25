@@ -42,6 +42,8 @@ input[type=number]{font:600 18px 'Sora',sans-serif;font-variant-numeric:tabular-
 input[type=number]:focus{outline:2px solid var(--indigo);outline-offset:-1px}
 .dur{display:flex;align-items:center;gap:4px;color:var(--text-3);font-size:13px}
 .dur input{width:56px}
+@media(max-width:480px){th{padding:10px 6px}td{padding:6px}td:first-child,th:first-child{padding-left:10px}td input[type=number]{width:46px;padding:6px 2px;font-size:16px;-moz-appearance:textfield;appearance:textfield}input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}button.icon{padding:6px}}
+@media(max-width:350px){td input[type=number]{width:40px}th,td{padding-left:4px;padding-right:4px}}
 .tot{display:flex;justify-content:space-between;align-items:center;margin:14px 2px 26px;color:var(--text-2)}
 .tot b{font-size:22px;color:var(--indigo)}
 .actions{display:flex;flex-wrap:wrap;gap:10px}
